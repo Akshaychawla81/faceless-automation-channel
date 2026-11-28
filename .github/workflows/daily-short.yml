@@ -80,15 +80,14 @@ jobs:
           printf '%s' "$YT_CLIENT_SECRET_JSON" > client_secret.json
           printf '%s' "$YT_TOKEN_JSON" > token.json
 
-      - name: Generate, render & upload Short to Tiny Minds TV
+      - name: Generate, render & upload kids Short to Tiny Minds TV
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_PRIVACY: ${{ inputs.privacy || 'public' }}
           YT_CATEGORY: '27'
+          YT_MADE_FOR_KIDS: 'true'
           SHORT_TOPIC: ${{ inputs.topic || '' }}
-          SOFTWARE_GL: '1'
-          QS: '&res=0.6&aa=0&shadow=1024'
-          FPS: '24'
+          FPS: '30'
         run: |
           python scripts/run_daily.py
 

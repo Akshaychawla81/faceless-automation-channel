@@ -1,10 +1,11 @@
-# Daily YouTube Shorts (Cloud Automation)
+# Tiny Minds TV — Daily Kids Learning Shorts (Cloud Automation)
 
-Runs every day at **9:00 AM IST (`03:30 UTC`)** on GitHub Actions (`$0` free tier) — even while your laptop is off — and uploads a **Deep Dive 3D** Short to **Tiny Minds TV**, logging every upload to `upload_history.csv`.
+Runs every day at **9:00 AM IST (`03:30 UTC`)** on GitHub Actions (`$0` free tier) — even while your laptop is off — finds trending kids-learning Shorts on YouTube, creates an original bright 2D cartoon kids-learning Short, and uploads it to **Tiny Minds TV** (`made_for_kids: true`), logging every upload to `upload_history.csv`.
 
-## Two Ways It Chooses Each Day's Video
-1. **Queue mode:** Drop pre-built `faceless-shorts` project folders into `queue/<short-name>/`. Each day's run renders and uploads the next queued folder, then removes it.
-2. **Full Auto AI mode (`GEMINI_API_KEY`):** If `queue/` is empty, `scripts/generate_daily_short.py` calls the free Gemini API to invent a fresh science / body *"What happens if...?"* Short (avoiding past topics in `history.json`), generates narration + word timing + 3D shots, renders MP4, and uploads it.
+## How Each Daily Video Is Created
+1. **Live Trending Discovery (`scripts/trending_kids.py`):** Uses your YouTube Data API credentials to search top-performing recent kids-learning Shorts (Animals, Space, Science, Dinosaurs, Ocean) for topic & hook inspiration.
+2. **Original Kids Script & 2D Animation (`scripts/generate_daily_short.py`):** Calls the free Gemini API (`GEMINI_API_KEY`) to create an original 30–40 s script (`af_bella` / `am_puck` voice, simple 1–3 word yellow-highlighted captions, bright 2D HTML5 Canvas illustrations, `bed` background music). *(Or drop pre-made projects into `queue/` to upload queued items first.)*
+3. **Upload & Report (`upload_to_youtube.py`):** Publishes to **Tiny Minds TV** with `selfDeclaredMadeForKids: true`, saves the MP4 & contact sheet as workflow artifacts, and logs every run in `upload_history.csv` + GitHub Actions Step Summary.
 
 ## Setup Checklist (2 minutes)
 1. Create a **private** GitHub repository and push this folder:
@@ -13,11 +14,7 @@ Runs every day at **9:00 AM IST (`03:30 UTC`)** on GitHub Actions (`$0` free tie
    git push -u origin main
    ```
 2. In your GitHub repo **Settings → Secrets and variables → Actions**, add:
-   - `YT_CLIENT_SECRET_JSON`: full contents of `C:\Users\Dell\faceless-shorts\client_secret.json`
-   - `YT_TOKEN_JSON`: full contents of `C:\Users\Dell\faceless-shorts\token.json` (authorized for **Tiny Minds TV**)
-   - `GEMINI_API_KEY`: free API key from https://aistudio.google.com/apikey
+   - `YT_CLIENT_SECRET_JSON`: contents of `C:\Users\Dell\faceless-shorts\client_secret.json`
+   - `YT_TOKEN_JSON`: contents of `C:\Users\Dell\faceless-shorts\token.json` (already linked to **Tiny Minds TV**)
+   - `GEMINI_API_KEY`: free key from https://aistudio.google.com/apikey
 3. In the **Actions** tab, enable workflows and click **Daily YouTube Short → Run workflow** to test immediately.
-
-## Tracking & Reports
-- **GitHub Actions tab:** Daily pass/fail status, logs, step summary with the live Shorts URL, and downloadable MP4 + contact sheet artifacts.
-- **`upload_history.csv`:** Auto-committed after each run with timestamp, channel, video ID, Shorts URL, title, visibility, and status.

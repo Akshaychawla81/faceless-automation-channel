@@ -1,5 +1,5 @@
-"""Generate a fresh Deep Dive 3D script.json and src/shots.js using the Gemini API (free tier).
-Requires GEMINI_API_KEY in the environment.
+"""Generate an original, bright 2D cartoon kids-learning Short (Inside Out canvas engine)
+inspired by today's trending kids YouTube Shorts, using the free Gemini API (GEMINI_API_KEY).
 """
 
 import json
@@ -12,10 +12,20 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from trending_kids import fetch_trending_kids_shorts
+
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
 HISTORY_FILE = ROOT / "history.json"
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+
+TRENDING_FORMATS = [
+    "Animal Superpowers (e.g., how octopuses change color, why owls turn their heads, how penguins stay warm)",
+    "Space Mind-Blowers (e.g., why astronauts float, why Mars is red, what rings of Saturn are made of)",
+    "Everyday Science 'Why?' (e.g., why the sky is blue, how rainbows form, why clouds float)",
+    "Size & Speed Comparison (e.g., blue whale vs school bus, cheetah vs race car, Earth vs Jupiter)",
+    "Nature & Ocean Mysteries (e.g., how caterpillars turn into butterflies, why fireflies glow, how bees make honey)",
+]
 
 
 def call_gemini(prompt: str, api_key: str) -> str:
@@ -39,61 +49,79 @@ def call_gemini(prompt: str, api_key: str) -> str:
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"Gemini HTTP {e.code}: {e.read().decode('utf-8', errors='replace')}") from e
 
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
-    return text
+    return data["candidates"][0]["content"]["parts"][0]["text"]
 
 
 def slugify(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    return s[:48] or "daily-short"
+    return s[:48] or "kids-daily-short"
 
 
-def build_prompt(past_topics: list[str], requested_topic: str = "", error_feedback: str = "") -> str:
+def build_prompt(
+    past_topics: list[str],
+    trending_refs: list[dict],
+    requested_topic: str = "",
+    error_feedback: str = "",
+) -> str:
     ref_script = (TEMPLATE / "script.json").read_text(encoding="utf-8")
     ref_shots = (TEMPLATE / "src/shots.js").read_text(encoding="utf-8")
 
+    trending_block = (
+        json.dumps(trending_refs[:5], indent=2)
+        if trending_refs
+        else json.dumps(TRENDING_FORMATS, indent=2)
+    )
     topic_instruction = (
-        f"Use this exact topic: {requested_topic}."
+        f"Use this exact kids-learning topic: {requested_topic}."
         if requested_topic
-        else "Pick a fresh, high-curiosity science or human-body 'What happens if...?' topic that is completely different from the already-used topics."
+        else "Pick ONE trending topic/format inspired by the trending kids references below (without copying any creator's title, script, or copyrighted characters)."
     )
     fix_instruction = (
-        f"\nPREVIOUS ATTEMPT FAILED `node tools/capture.mjs check` WITH:\n{error_feedback}\nFix that exact bug."
+        f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug."
         if error_feedback
         else ""
     )
 
-    return f"""You create Deep Dive 3D YouTube Shorts (9:16 vertical, 30-40s).
+    return f"""You create bright, cheerful, educational YouTube Shorts for a kids learning channel ("Tiny Minds TV", ages 5-11, 9:16 vertical, 30-40s).
 {topic_instruction}
+
+TRENDING KIDS LEARNING REFERENCES TODAY:
+{trending_block}
 
 Already-used topics (DO NOT REPEAT):
 {json.dumps(past_topics, indent=2)}
 
-Return a JSON object with exactly 4 keys:
-- "slug": kebab-case folder name (e.g. "what-happens-if-you-drink-saltwater")
+Return a JSON object with exactly 5 keys:
+- "slug": kebab-case folder name (e.g. "why-do-flamingos-stand-on-one-leg")
+- "inspired_by": brief note of which trending topic/format inspired this
 - "script_json": valid JSON object matching the schema below
 - "shots_js": valid ES module string for src/shots.js
-- "summary": 1-sentence summary of the science fact
+- "summary": 1-sentence kid-friendly learning takeaway
 
 RULES FOR script_json:
-- Include keys: title, yt_title (<= 80 chars ending with #Shorts), yt_description (2-3 sentences + sources + #Shorts), yt_tags (5-8 strings without #), voice ("am_michael"), speed (1.0), lead (0.4), outro (0.9), gap (0.28), music ("tension" or "bed"), sources (2+ real scientific sources), lines (9-11 items).
-- Write natural spoken English (~90-105 words total). Spell numbers out ("seven").
+- Keys: title, yt_title (<= 80 chars, fun & kid-friendly, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #KidsLearning), yt_tags (5-8 tags without #), voice ("af_bella" or "am_puck"), speed (1.0), lead (0.45), outro (0.9), gap (0.28), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (9-11 items).
+- Kid-friendly, warm, enthusiastic storytelling (~85-105 words total). Spell numbers out ("seven"). Safe, positive, accurate facts only.
 - Each line has "text" and "caps" (2-3 chunks separated by " | ", each chunk 1-3 uppercase words, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
 
-RULES FOR shots_js:
-- Must follow the EXACT imports and API of the reference src/shots.js below!
-- Do NOT invent new imports or undefined functions. Only use THREE, ctx, W, H, clamp, lerp, seg, eo, eio, eob, L, Wd, T, camera, Human, SETS (kitchen, xrayStage, vessel, xrayMaterial, insides), label, pill, warning, blackout.
-- Every Wd('word', lineIndex) MUST reference a literal word that actually appears in script_json.lines[lineIndex].text (lowercase, no punctuation)! Or use cut(i) + offset.
-- Keep 2D labels/pills outside y 1250-1550 (captions zone) and off faces.
-- Camera must move in every shot.
+RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920):
+- Must keep the EXACT imports of the reference src/shots.js:
+  import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
+  import {{ L, Le, Wd, T }} from './core/timing.js';
+  import * as K from './core/kit.js';
+- Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
+- Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.08, note: '...', draw(lt, d, t) {{ ... }} }}`.
+- Draw colorful, kid-friendly 2D cartoon illustrations directly using `ctx` (bright sky/space/ocean/meadow gradients or flat pastel fills, cute cartoon animals/planets/rockets/sun/clouds, `bigText(...)`, animated bobbing/zooming/sliding with `lt`, `seg`, `eo`, `eio`, `eob`).
+- Every `Wd('word', lineIndex)` MUST match a literal word inside `script_json.lines[lineIndex].text` (or just use `cut(i) + offset` so it never fails!).
+- Keep main visuals in y 260-1150 so they never collide with captions at y 1400.
+- Valid cue types for tools/mix.py: whoosh, slide, pop, plop, gulp, boing, bubbles, sizzle, sparkle, thud, slam, tock, zip, alarm.
 {fix_instruction}
 
 REFERENCE script.json:
 {ref_script}
 
-REFERENCE src/shots.js:
-{ref_shots}
+REFERENCE src/shots.js (first 60 lines pattern):
+{chr(10).join(ref_shots.splitlines()[:60])}
 """
 
 
@@ -102,13 +130,18 @@ def generate_project(requested_topic: str = "") -> Path:
     if not api_key:
         raise SystemExit("GEMINI_API_KEY is not set.")
 
-    history = json.loads(HISTORY_FILE.read_text(encoding="utf-8")) if HISTORY_FILE.exists() else {"topics": [], "uploads": []}
+    history = (
+        json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+        if HISTORY_FILE.exists()
+        else {"topics": [], "uploads": []}
+    )
     past_topics = history.get("topics", [])
+    trending_refs = fetch_trending_kids_shorts()
 
     error_feedback = ""
     for attempt in range(1, 4):
-        print(f"Generating daily Short with {MODEL} (attempt {attempt}/3)...", flush=True)
-        raw = call_gemini(build_prompt(past_topics, requested_topic, error_feedback), api_key)
+        print(f"Generating kids-learning Short with {MODEL} (attempt {attempt}/3)...", flush=True)
+        raw = call_gemini(build_prompt(past_topics, trending_refs, requested_topic, error_feedback), api_key)
         payload = json.loads(raw)
 
         slug = slugify(payload.get("slug") or payload["script_json"]["title"])
@@ -128,18 +161,11 @@ def generate_project(requested_topic: str = "") -> Path:
         )
         (proj_dir / "src/shots.js").write_text(payload["shots_js"], encoding="utf-8")
 
-        # Validate JS syntax and shot booting with node tools/capture.mjs check
-        # Note: capture.mjs check needs data/words.json or falls back? Check syntax first via node --check
-        syn = subprocess.run(
-            ["node", "--check", str(proj_dir / "src/shots.js")],
-            capture_output=True,
-            text=True,
-        )
+        syn = subprocess.run(["node", "--check", str(proj_dir / "src/shots.js")], capture_output=True, text=True)
         if syn.returncode != 0:
             error_feedback = f"node --check src/shots.js failed:\n{syn.stderr}"
             continue
 
-        # Run voice + words + capture.mjs check to verify all Wd() and shot timings resolve cleanly
         py = sys.executable
         for cmd in (
             [py, str(ROOT / "scripts/voice.py"), str(proj_dir)],
@@ -152,6 +178,7 @@ def generate_project(requested_topic: str = "") -> Path:
                 error_feedback = f"Command {' '.join(cmd)} failed:\n{res.stdout}\n{res.stderr}"
                 break
         else:
+            print(f"Inspired by: {payload.get('inspired_by', 'trending kids formats')}")
             return proj_dir
 
     raise RuntimeError(f"Failed to generate a valid Short after 3 attempts. Last error:\n{error_feedback}")

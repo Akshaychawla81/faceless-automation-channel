@@ -5,7 +5,7 @@
 import { ctx, C, clamp, lerp, seg, eob } from './lib.js';
 import { T, lineWords } from './timing.js';
 
-export const CAP = { y: 1480, size: 118, maxW: 940 };
+export const CAP = { y: 1400, size: 150, maxW: 900 };
 let caps = [];
 
 function autoChunks(text) {
@@ -42,7 +42,7 @@ export const captionList = () => caps;
 export function drawCaption(t) {
   const c = caps.find((c) => t >= c.s && t < c.e); if (!c) return;
   const lt = t - c.s, size = CAP.size;
-  ctx.font = `900 ${size}px Inter`; ctx.letterSpacing = '-1px';
+  ctx.font = `900 ${size}px Inter`; ctx.letterSpacing = '-2px';
   const sp = size * 0.26;
   c.words.forEach((w) => (w.w = ctx.measureText(w.txt).width));
   const width = (ws) => ws.reduce((a, w) => a + w.w, 0) + sp * (ws.length - 1);
@@ -60,7 +60,7 @@ export function drawCaption(t) {
   lines.forEach((ln, li) => {
     let x = -width(ln) / 2; const y = y0 + li * lh;
     for (const w of ln) {
-      ctx.lineWidth = 22; ctx.strokeStyle = '#111'; ctx.strokeText(w.txt, x, y + 6); ctx.strokeText(w.txt, x, y);
+      ctx.lineWidth = 30; ctx.strokeStyle = C.ink; ctx.strokeText(w.txt, x, y + 10); ctx.strokeText(w.txt, x, y);
       ctx.fillStyle = w.hi ? C.yellow : C.white; ctx.fillText(w.txt, x, y); x += w.w + sp;
     }
   });

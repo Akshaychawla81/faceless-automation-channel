@@ -114,10 +114,13 @@ def upload_video(
     tags: list[str],
     category_id: str,
     privacy_status: str,
+    made_for_kids: bool = True,
 ):
     from googleapiclient.http import MediaFileUpload
 
-    print(f"Uploading: {video_path.name} | Title: {title} | Visibility: {privacy_status}")
+    print(
+        f"Uploading: {video_path.name} | Title: {title} | Visibility: {privacy_status} | MadeForKids: {made_for_kids}"
+    )
     body = {
         "snippet": {
             "title": title[:100],
@@ -128,7 +131,7 @@ def upload_video(
         },
         "status": {
             "privacyStatus": privacy_status,
-            "selfDeclaredMadeForKids": False,
+            "selfDeclaredMadeForKids": made_for_kids,
             "embeddable": True,
         },
     }
@@ -158,7 +161,14 @@ def main():
     parser.add_argument("--category", default="27", help="27=Education, 23=Comedy")
     parser.add_argument("--secrets", default=None, help="Path to client_secret.json")
     parser.add_argument("--token", default=None, help="Path to token.json")
+    parser.add_argument(
+        "--made-for-kids",
+        choices=["true", "false"],
+        default=os.environ.get("YT_MADE_FOR_KIDS", "true").lower(),
+        help="COPPA Made-for-Kids declaration (default: true)",
+    )
     args = parser.parse_args()
+    made_for_kids = args.made_for_kids == "true"
 
     target_path = Path(args.target).resolve()
     secrets_file = Path(args.secrets or os.environ.get("YT_CLIENT_SECRET_PATH") or (ROOT_DIR / "client_secret.json"))
@@ -189,7 +199,9 @@ def main():
     youtube = get_authenticated_service(secrets_file, token_file)
     channel_id, channel_title = get_channel_info(youtube)
     try:
-        video_id = upload_video(youtube, video_path, title, description, tags, args.category, args.privacy)
+        video_id = upload_video(
+            youtube, video_path, title, description, tags, args.category, args.privacy, made_for_kids=made_for_kids
+        )
         append_history(history_csv, channel_id, channel_title, video_id, title, args.privacy, "uploaded")
     except Exception:
         append_history(history_csv, channel_id, channel_title, "", title, args.privacy, "failed")

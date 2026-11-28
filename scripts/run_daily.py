@@ -47,10 +47,6 @@ def main():
     (proj_dir / "review").mkdir(parents=True, exist_ok=True)
 
     render_env = os.environ.copy()
-    if os.name != "nt":
-        render_env.setdefault("SOFTWARE_GL", "1")
-        render_env.setdefault("QS", "&res=0.6&aa=0&shadow=1024")
-        render_env.setdefault("FPS", "24")
 
     run(["node", "tools/capture.mjs", "check"], proj_dir, env=render_env)
     run(["node", "tools/capture.mjs", "cues"], proj_dir, env=render_env)
