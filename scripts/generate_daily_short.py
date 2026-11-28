@@ -17,7 +17,15 @@ from trending_kids import fetch_trending_kids_shorts
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
 HISTORY_FILE = ROOT / "history.json"
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
+DEFAULT_MODELS = [
+    m.strip()
+    for m in os.environ.get(
+        "GEMINI_MODELS",
+        "gemini-3-flash-preview,gemini-3.8-flash,gemini-flash-latest,gemini-3.5-flash",
+    ).split(",")
+    if m.strip()
+]
 
 TRENDING_FORMATS = [
     "Animal Superpowers (e.g., how octopuses change color, why owls turn their heads, how penguins stay warm)",
@@ -28,8 +36,7 @@ TRENDING_FORMATS = [
 ]
 
 
-def call_gemini(prompt: str, api_key: str) -> str:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={api_key}"
+def call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -37,19 +44,28 @@ def call_gemini(prompt: str, api_key: str) -> str:
             "responseMimeType": "application/json",
         },
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"Gemini HTTP {e.code}: {e.read().decode('utf-8', errors='replace')}") from e
-
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+    models = [MODEL] + [m for m in DEFAULT_MODELS if m != MODEL]
+    last_err = None
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return model, data["candidates"][0]["content"]["parts"][0]["text"]
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            last_err = f"{model} HTTP {e.code}: {body[:240]}"
+            if e.code in (404, 429, 503):
+                print(f"Model {model} unavailable ({e.code}), trying next...", flush=True)
+                continue
+            raise RuntimeError(last_err) from e
+    raise RuntimeError(f"All Gemini models failed. Last error: {last_err}")
 
 
 def slugify(text: str) -> str:
@@ -140,8 +156,9 @@ def generate_project(requested_topic: str = "") -> Path:
 
     error_feedback = ""
     for attempt in range(1, 4):
-        print(f"Generating kids-learning Short with {MODEL} (attempt {attempt}/3)...", flush=True)
-        raw = call_gemini(build_prompt(past_topics, trending_refs, requested_topic, error_feedback), api_key)
+        print(f"Generating kids-learning Short (attempt {attempt}/3)...", flush=True)
+        used_model, raw = call_gemini(build_prompt(past_topics, trending_refs, requested_topic, error_feedback), api_key)
+        print(f"Generated with model: {used_model}", flush=True)
         payload = json.loads(raw)
 
         slug = slugify(payload.get("slug") or payload["script_json"]["title"])
