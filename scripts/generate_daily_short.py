@@ -17,12 +17,12 @@ from trending_kids import fetch_trending_kids_shorts
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
 HISTORY_FILE = ROOT / "history.json"
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
 DEFAULT_MODELS = [
     m.strip()
     for m in os.environ.get(
         "GEMINI_MODELS",
-        "gemini-3-flash-preview,gemini-3.8-flash,gemini-flash-latest,gemini-3.5-flash",
+        "gemini-4-hydrogen,gemini-3-flash-preview,gemini-3.8-flash,gemini-flash-latest",
     ).split(",")
     if m.strip()
 ]
