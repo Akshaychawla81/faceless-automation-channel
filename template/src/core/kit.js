@@ -223,7 +223,11 @@ export const ARM = {
   wave: { e: [250, -120], h: [300, -330] },
   hip: { e: [250, 20], h: [150, 110] },
 };
-export const armPose = (a, b, t) => ({ e: [lerp(a.e[0], b.e[0], t), lerp(a.e[1], b.e[1], t)], h: [lerp(a.h[0], b.h[0], t), lerp(a.h[1], b.h[1], t)] });
+export const armPose = (a, b, t) => {
+  a = a || ARM.down;
+  b = b || ARM.down;
+  return { e: [lerp(a.e[0], b.e[0], t), lerp(a.e[1], b.e[1], t)], h: [lerp(a.h[0], b.h[0], t), lerp(a.h[1], b.h[1], t)] };
+};
 /** mouth position in the man's local coords (for things going in / out of the mouth) */
 export const MOUTH = [0, -272];
 /** points along the food path in local coords: mouth -> throat -> stomach top -> inside stomach */
