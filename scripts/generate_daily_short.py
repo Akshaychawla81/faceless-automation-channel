@@ -142,7 +142,7 @@ REFERENCE src/shots.js (first 60 lines pattern):
 
 
 def generate_project(requested_topic: str = "") -> Path:
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    api_key = os.environ.get("GEMINI_API_KEY", "").lstrip("\ufeff").strip()
     if not api_key:
         raise SystemExit("GEMINI_API_KEY is not set.")
 

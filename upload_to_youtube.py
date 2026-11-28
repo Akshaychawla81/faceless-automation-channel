@@ -31,7 +31,9 @@ def get_authenticated_service(secrets_file: Path, token_file: Path):
 
     creds = None
     if token_file.exists():
-        creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)
+        creds = Credentials.from_authorized_user_info(
+            json.loads(token_file.read_text(encoding="utf-8-sig")), SCOPES
+        )
 
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
@@ -45,7 +47,9 @@ def get_authenticated_service(secrets_file: Path, token_file: Path):
                 raise SystemExit(
                     "YT_TOKEN_JSON is missing or cannot be refreshed in CI. Re-authorize locally and update the secret."
                 )
-            flow = InstalledAppFlow.from_client_secrets_file(str(secrets_file), scopes=SCOPES)
+            flow = InstalledAppFlow.from_client_config(
+                json.loads(secrets_file.read_text(encoding="utf-8-sig")), scopes=SCOPES
+            )
             creds = flow.run_local_server(port=8080, prompt="consent", access_type="offline")
             token_file.write_text(creds.to_json(), encoding="utf-8")
 
