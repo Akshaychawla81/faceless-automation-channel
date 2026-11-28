@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -17,12 +18,12 @@ from trending_kids import fetch_trending_kids_shorts
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
 HISTORY_FILE = ROOT / "history.json"
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview")
 DEFAULT_MODELS = [
     m.strip()
     for m in os.environ.get(
         "GEMINI_MODELS",
-        "gemini-4-hydrogen,gemini-3-flash-preview,gemini-3.8-flash,gemini-flash-latest",
+        "gemini-3-flash-preview,gemini-4-hydrogen,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-4-neon,gemini-3.8-flash,gemini-flash-latest,gemini-3.5-flash-lite",
     ).split(",")
     if m.strip()
 ]
@@ -55,16 +56,22 @@ def call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
+            with urllib.request.urlopen(req, timeout=90) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             return model, data["candidates"][0]["content"]["parts"][0]["text"]
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")
             last_err = f"{model} HTTP {e.code}: {body[:240]}"
-            if e.code in (404, 429, 503):
+            if e.code in (404, 429, 500, 502, 503, 504):
                 print(f"Model {model} unavailable ({e.code}), trying next...", flush=True)
+                time.sleep(2)
                 continue
             raise RuntimeError(last_err) from e
+        except (TimeoutError, urllib.error.URLError, OSError) as e:
+            last_err = f"{model} network/timeout error: {e}"
+            print(f"Model {model} timed out/errored ({e}), trying next...", flush=True)
+            time.sleep(2)
+            continue
     raise RuntimeError(f"All Gemini models failed. Last error: {last_err}")
 
 
