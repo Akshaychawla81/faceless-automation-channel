@@ -86,12 +86,20 @@
       <div class="card"><div class="label">Last Updated</div><div class="val" style="font-size:1.05rem" id="lastUpdated">—</div></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" style="margin-bottom:24px;">
       <div class="panel-head">
         <strong>Upload History</strong>
         <input id="search" type="search" placeholder="Filter by title or status…" />
       </div>
       <div id="tableWrap"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <strong>Trending Science Topics Found for Next Video</strong>
+        <span class="sub" id="trendQuery">Searched live before generation</span>
+      </div>
+      <div id="trendWrap"></div>
     </div>
   </div>
 
@@ -117,6 +125,28 @@
       </table>`;
     }
 
+    function renderTrending(items) {
+      const wrap = document.getElementById('trendWrap');
+      if (!items || !items.length) {
+        wrap.innerHTML = '<div class="empty">No trending snapshot cached yet. Next 9:00 AM IST run will populate this automatically.</div>';
+        return;
+      }
+      if (items[0].query) {
+        document.getElementById('trendQuery').textContent = `Search query: "${items[0].query}"`;
+      }
+      wrap.innerHTML = `<table>
+        <thead><tr><th>#</th><th>Trending Reference Title</th><th>Channel</th><th>Views</th></tr></thead>
+        <tbody>${items.map((t, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><a class="link" href="https://youtube.com/shorts/${t.video_id}" target="_blank" rel="noopener">${(t.title || '').replace(/</g, '&lt;')}</a></td>
+            <td>${(t.channel || '').replace(/</g, '&lt;')}</td>
+            <td>${Number(t.views || 0).toLocaleString()}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+    }
+
     fetch('./data.json?t=' + Date.now(), { cache: 'no-store' })
       .then(r => r.json())
       .then(d => {
@@ -128,6 +158,7 @@
         document.getElementById('lastUpdated').textContent = d.last_updated_ist || '—';
         allUploads = d.uploads || [];
         render(allUploads);
+        renderTrending(d.trending_topics || []);
       })
       .catch(() => {
         document.getElementById('tableWrap').innerHTML = '<div class="empty">Could not load data.json yet.</div>';

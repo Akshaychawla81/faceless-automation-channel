@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CSV_FILE = ROOT / "upload_history.csv"
 README_FILE = ROOT / "README.md"
+TRENDING_FILE = ROOT / "work" / "trending_snapshot.json"
 OUT_JSON = ROOT / "work" / "dashboard_data.json"
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -18,6 +19,15 @@ def load_uploads() -> list[dict]:
     with CSV_FILE.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     return rows
+
+
+def load_trending() -> list[dict]:
+    if not TRENDING_FILE.exists():
+        return []
+    try:
+        return json.loads(TRENDING_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return []
 
 
 def update_readme(rows: list[dict], last_updated: str):
@@ -58,6 +68,7 @@ def update_readme(rows: list[dict], last_updated: str):
 
 def main():
     rows = load_uploads()
+    trending = load_trending()
     now_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
     update_readme(rows, now_ist)
 
@@ -70,10 +81,11 @@ def main():
         "total_runs": len(rows),
         "last_updated_ist": now_ist,
         "uploads": list(reversed(rows)),
+        "trending_topics": trending[:8],
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Updated README.md and {OUT_JSON} ({len(rows)} rows)")
+    print(f"Updated README.md and {OUT_JSON} ({len(rows)} rows, {len(trending)} trending)")
 
 
 if __name__ == "__main__":
