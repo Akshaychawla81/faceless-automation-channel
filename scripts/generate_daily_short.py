@@ -156,11 +156,14 @@ REFERENCE src/shots.js (first 60 lines pattern):
 
 
 def parse_response(raw: str) -> tuple[dict, str]:
-    m = re.search(r"===META_JSON===\s*(.*?)\s*===SHOTS_JS===\s*(.*)$", raw, re.DOTALL)
-    if not m:
+    if "===META_JSON===" not in raw or "===SHOTS_JS===" not in raw:
         raise ValueError("Response missing ===META_JSON=== / ===SHOTS_JS=== sections")
-    meta_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", m.group(1).strip(), flags=re.IGNORECASE)
-    shots_js = re.sub(r"^```(?:js|javascript)?\s*|\s*```$", "", m.group(2).strip(), flags=re.IGNORECASE)
+    after_meta = raw.split("===META_JSON===", 1)[1]
+    meta_part, shots_part = after_meta.split("===SHOTS_JS===", 1)
+    # Remove any accidental trailing ===SECTION=== markers
+    shots_part = re.split(r"\n===[A-Z0-9_]+===", shots_part, maxsplit=1)[0]
+    meta_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", meta_part.strip(), flags=re.IGNORECASE)
+    shots_js = re.sub(r"^```(?:js|javascript)?\s*|\s*```$", "", shots_part.strip(), flags=re.IGNORECASE)
     return json.loads(meta_txt), shots_js
 
 
