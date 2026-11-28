@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiny Minds TV — Daily Automation Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #facc15;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.75rem; }
+    .sub { color: var(--muted); margin-top: 4px; font-size: 0.95rem; }
+    .btn {
+      display: inline-block; padding: 10px 16px; border-radius: 10px;
+      background: var(--accent); color: #082f49; font-weight: 700; text-decoration: none;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+    .val { font-size: 1.7rem; font-weight: 800; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center; padding: 16px 20px;
+      border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap;
+    }
+    input[type="search"] {
+      background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 8px; min-width: 240px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .ok { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+    .fail { background: rgba(239, 68, 68, 0.16); color: var(--red); }
+    .pub { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    a.link { color: var(--yellow); font-weight: 600; text-decoration: none; }
+    a.link:hover { text-decoration: underline; }
+    .empty { padding: 36px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Tiny Minds TV — Daily Shorts Dashboard</h1>
+        <div class="sub" id="subtitle">Loading schedule &amp; upload report…</div>
+      </div>
+      <a class="btn" id="channelLink" href="https://www.youtube.com/channel/UCExbCF8qTWh02gwafITxeQA" target="_blank" rel="noopener">Open YouTube Channel ↗</a>
+    </header>
+
+    <div class="grid">
+      <div class="card"><div class="label">Total Shorts Uploaded</div><div class="val" id="totalUploaded">—</div></div>
+      <div class="card"><div class="label">Total Runs Logged</div><div class="val" id="totalRuns">—</div></div>
+      <div class="card"><div class="label">Schedule</div><div class="val" style="font-size:1.15rem" id="schedule">Daily 9:00 AM IST</div></div>
+      <div class="card"><div class="label">Last Updated</div><div class="val" style="font-size:1.05rem" id="lastUpdated">—</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <strong>Upload History</strong>
+        <input id="search" type="search" placeholder="Filter by title or status…" />
+      </div>
+      <div id="tableWrap"></div>
+    </div>
+  </div>
+
+  <script>
+    let allUploads = [];
+    function render(rows) {
+      const wrap = document.getElementById('tableWrap');
+      if (!rows.length) {
+        wrap.innerHTML = '<div class="empty">No uploads logged yet. Trigger a workflow run or wait for the next 9:00 AM IST run.</div>';
+        return;
+      }
+      wrap.innerHTML = `<table>
+        <thead><tr><th>Date (IST)</th><th>Title</th><th>Visibility</th><th>Status</th><th>Short</th></tr></thead>
+        <tbody>${rows.map(r => `
+          <tr>
+            <td>${r.timestamp_ist || ''}</td>
+            <td>${(r.title || '').replace(/</g, '&lt;')}</td>
+            <td><span class="badge pub">${r.privacy || 'public'}</span></td>
+            <td><span class="badge ${r.status === 'uploaded' ? 'ok' : 'fail'}">${r.status || ''}</span></td>
+            <td>${r.shorts_url ? `<a class="link" href="${r.shorts_url}" target="_blank" rel="noopener">Watch ↗</a>` : '—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+    }
+
+    fetch('./data.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('subtitle').textContent = `${d.channel || 'Tiny Minds TV'} · Automated Kids Learning Pipeline`;
+        if (d.channel_url) document.getElementById('channelLink').href = d.channel_url;
+        document.getElementById('totalUploaded').textContent = d.total_uploaded ?? 0;
+        document.getElementById('totalRuns').textContent = d.total_runs ?? 0;
+        document.getElementById('schedule').textContent = d.schedule || 'Daily 9:00 AM IST';
+        document.getElementById('lastUpdated').textContent = d.last_updated_ist || '—';
+        allUploads = d.uploads || [];
+        render(allUploads);
+      })
+      .catch(() => {
+        document.getElementById('tableWrap').innerHTML = '<div class="empty">Could not load data.json yet.</div>';
+      });
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      render(allUploads.filter(r =>
+        (r.title || '').toLowerCase().includes(q) || (r.status || '').toLowerCase().includes(q)
+      ));
+    });
+  </script>
+</body>
+</html>

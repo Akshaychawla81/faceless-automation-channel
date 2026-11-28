@@ -91,6 +91,23 @@ jobs:
         run: |
           python scripts/run_daily.py
 
+      - name: Update report & dashboard data
+        if: always()
+        run: python scripts/update_dashboard.py
+
+      - name: Publish live GitHub Pages dashboard
+        if: always() && env.DASHBOARD_TOKEN != ''
+        env:
+          DASHBOARD_TOKEN: ${{ secrets.DASHBOARD_TOKEN }}
+        run: |
+          git clone "https://x-access-token:${DASHBOARD_TOKEN}@github.com/Akshaychawla81/tiny-minds-tv-dashboard.git" /tmp/dash
+          cp work/dashboard_data.json /tmp/dash/data.json
+          cd /tmp/dash
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || (git commit -m "chore: update dashboard data [skip ci]" && git push)
+
       - name: Clean up local secret files
         if: always()
         run: rm -f client_secret.json token.json
@@ -108,6 +125,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in history.json upload_history.csv queue; do [ -e "$f" ] && git add "$f"; done
+          for f in history.json upload_history.csv README.md queue; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "chore: log daily YouTube upload [skip ci]"
           git push

@@ -41,7 +41,7 @@ def call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
             "temperature": 0.9,
-            "responseMimeType": "application/json",
+            "maxOutputTokens": 16384,
         },
     }
     models = [MODEL] + [m for m in DEFAULT_MODELS if m != MODEL]
@@ -107,12 +107,18 @@ TRENDING KIDS LEARNING REFERENCES TODAY:
 Already-used topics (DO NOT REPEAT):
 {json.dumps(past_topics, indent=2)}
 
-Return a JSON object with exactly 5 keys:
-- "slug": kebab-case folder name (e.g. "why-do-flamingos-stand-on-one-leg")
-- "inspired_by": brief note of which trending topic/format inspired this
-- "script_json": valid JSON object matching the schema below
-- "shots_js": valid ES module string for src/shots.js
-- "summary": 1-sentence kid-friendly learning takeaway
+Return ONLY two delimited sections in this exact format (no extra commentary before or after):
+
+===META_JSON===
+{{
+  "slug": "kebab-case-folder-name",
+  "inspired_by": "brief note of which trending topic/format inspired this",
+  "summary": "1-sentence kid-friendly learning takeaway",
+  "script_json": {{ ... }}
+}}
+===SHOTS_JS===
+import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
+...
 
 RULES FOR script_json:
 - Keys: title, yt_title (<= 80 chars, fun & kid-friendly, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #KidsLearning), yt_tags (5-8 tags without #), voice ("af_bella" or "am_puck"), speed (1.0), lead (0.45), outro (0.9), gap (0.28), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (9-11 items).
@@ -127,7 +133,7 @@ RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920):
   import * as K from './core/kit.js';
 - Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
 - Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.08, note: '...', draw(lt, d, t) {{ ... }} }}`.
-- Draw colorful, kid-friendly 2D cartoon illustrations directly using `ctx` (bright sky/space/ocean/meadow gradients or flat pastel fills, cute cartoon animals/planets/rockets/sun/clouds, `bigText(...)`, animated bobbing/zooming/sliding with `lt`, `seg`, `eo`, `eio`, `eob`).
+- Draw colorful, kid-friendly 2D cartoon illustrations directly using `ctx` (bright sky/space/ocean/meadow gradients or flat pastel fills, cute cartoon characters/kids/animals with expressive big eyes, smiling/talking mouths, waving arms, and bouncy motion using `lt`, `seg`, `eo`, `eio`, `eob`, plus `K.man(...)` when helpful, and `bigText(...)`).
 - Every `Wd('word', lineIndex)` MUST match a literal word inside `script_json.lines[lineIndex].text` (or just use `cut(i) + offset` so it never fails!).
 - Keep main visuals in y 260-1150 so they never collide with captions at y 1400.
 - Valid cue types for tools/mix.py: whoosh, slide, pop, plop, gulp, boing, bubbles, sizzle, sparkle, thud, slam, tock, zip, alarm.
@@ -139,6 +145,15 @@ REFERENCE script.json:
 REFERENCE src/shots.js (first 60 lines pattern):
 {chr(10).join(ref_shots.splitlines()[:60])}
 """
+
+
+def parse_response(raw: str) -> tuple[dict, str]:
+    m = re.search(r"===META_JSON===\s*(.*?)\s*===SHOTS_JS===\s*(.*)$", raw, re.DOTALL)
+    if not m:
+        raise ValueError("Response missing ===META_JSON=== / ===SHOTS_JS=== sections")
+    meta_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", m.group(1).strip(), flags=re.IGNORECASE)
+    shots_js = re.sub(r"^```(?:js|javascript)?\s*|\s*```$", "", m.group(2).strip(), flags=re.IGNORECASE)
+    return json.loads(meta_txt), shots_js
 
 
 def generate_project(requested_topic: str = "") -> Path:
@@ -159,9 +174,15 @@ def generate_project(requested_topic: str = "") -> Path:
         print(f"Generating kids-learning Short (attempt {attempt}/3)...", flush=True)
         used_model, raw = call_gemini(build_prompt(past_topics, trending_refs, requested_topic, error_feedback), api_key)
         print(f"Generated with model: {used_model}", flush=True)
-        payload = json.loads(raw)
+        try:
+            payload, shots_js = parse_response(raw)
+            script_json = payload["script_json"]
+            slug = slugify(payload.get("slug") or script_json["title"])
+        except Exception as exc:
+            error_feedback = f"Output parsing failed: {exc}"
+            print(f"Attempt {attempt} parse error: {exc}", flush=True)
+            continue
 
-        slug = slugify(payload.get("slug") or payload["script_json"]["title"])
         proj_dir = ROOT / "work" / slug
         if proj_dir.exists():
             shutil.rmtree(proj_dir)
@@ -174,13 +195,14 @@ def generate_project(requested_topic: str = "") -> Path:
         (proj_dir / "review").mkdir(parents=True, exist_ok=True)
 
         (proj_dir / "script.json").write_text(
-            json.dumps(payload["script_json"], indent=2, ensure_ascii=False), encoding="utf-8"
+            json.dumps(script_json, indent=2, ensure_ascii=False), encoding="utf-8"
         )
-        (proj_dir / "src/shots.js").write_text(payload["shots_js"], encoding="utf-8")
+        (proj_dir / "src/shots.js").write_text(shots_js, encoding="utf-8")
 
         syn = subprocess.run(["node", "--check", str(proj_dir / "src/shots.js")], capture_output=True, text=True)
         if syn.returncode != 0:
             error_feedback = f"node --check src/shots.js failed:\n{syn.stderr}"
+            print(f"Attempt {attempt} failed syntax check: {error_feedback}", flush=True)
             continue
 
         py = sys.executable
@@ -193,6 +215,7 @@ def generate_project(requested_topic: str = "") -> Path:
             res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
             if res.returncode != 0:
                 error_feedback = f"Command {' '.join(cmd)} failed:\n{res.stdout}\n{res.stderr}"
+                print(f"Attempt {attempt} failed check: {error_feedback[:400]}", flush=True)
                 break
         else:
             print(f"Inspired by: {payload.get('inspired_by', 'trending kids formats')}")

@@ -18,3 +18,16 @@ Runs every day at **9:00 AM IST (`03:30 UTC`)** on GitHub Actions (`$0` free tie
    - `YT_TOKEN_JSON`: contents of `C:\Users\Dell\faceless-shorts\token.json` (already linked to **Tiny Minds TV**)
    - `GEMINI_API_KEY`: free key from https://aistudio.google.com/apikey
 3. In the **Actions** tab, enable workflows and click **Daily YouTube Short → Run workflow** to test immediately.
+
+<!-- DASHBOARD_START -->
+## Live Upload Report (Auto-Updated)
+
+- **Channel:** Tiny Minds TV
+- **Total Uploaded:** 0
+- **Total Runs Logged:** 0
+- **Last Updated:** 2026-11-28 15:26:18 IST
+- **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
+
+| Date (IST) | Title | Visibility | Status | Link |
+|---|---|---|---|---|
+<!-- DASHBOARD_END -->

@@ -139,13 +139,25 @@ def upload_video(
             "embeddable": True,
         },
     }
-    media = MediaFileUpload(str(video_path), chunksize=-1, resumable=True, mimetype="video/mp4")
+    media = MediaFileUpload(str(video_path), chunksize=4 * 1024 * 1024, resumable=True, mimetype="video/mp4")
     request = youtube.videos().insert(part=",".join(body.keys()), body=body, media_body=media)
 
     response = None
     last_pct = -1
+    retries = 0
     while response is None:
-        status, response = request.next_chunk()
+        try:
+            status, response = request.next_chunk()
+            retries = 0
+        except Exception as exc:
+            retries += 1
+            if retries > 4:
+                raise
+            import time
+            wait_s = 2 ** retries
+            print(f"Transient upload error ({exc}); retrying in {wait_s}s ({retries}/4)...", flush=True)
+            time.sleep(wait_s)
+            continue
         if status:
             pct = int(status.progress() * 100)
             if pct != last_pct and pct % 20 == 0:
