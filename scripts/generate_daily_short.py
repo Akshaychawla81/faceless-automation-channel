@@ -29,11 +29,11 @@ DEFAULT_MODELS = [
 ]
 
 TRENDING_FORMATS = [
-    "Animal Superpowers (e.g., how octopuses change color, why owls turn their heads, how penguins stay warm)",
-    "Space Mind-Blowers (e.g., why astronauts float, why Mars is red, what rings of Saturn are made of)",
-    "Everyday Science 'Why?' (e.g., why the sky is blue, how rainbows form, why clouds float)",
-    "Size & Speed Comparison (e.g., blue whale vs school bus, cheetah vs race car, Earth vs Jupiter)",
-    "Nature & Ocean Mysteries (e.g., how caterpillars turn into butterflies, why fireflies glow, how bees make honey)",
+    "Human Body Science for Kids (e.g., why do we sneeze, how many bones do kids have, why does your stomach growl, how fast does your heart beat)",
+    "Science Myth-Busting (e.g., does sitting close to TV hurt eyes, does cracking knuckles cause damage, do carrots give night vision)",
+    "Everyday Physics & Chemistry 'Why?' (e.g., why does ice float, how do rainbows form, why does soap pop germs, why is the sky blue)",
+    "Gross-But-True Biology Facts (e.g., why do we get hiccups, why do onions make us cry, why do fingers wrinkle in water)",
+    "Mind-Blowing Kitchen Science (e.g., why does popcorn pop, why does baking soda fizz with vinegar, how do magnets stick)",
 ]
 
 
@@ -97,7 +97,7 @@ def build_prompt(
     topic_instruction = (
         f"Use this exact kids-learning topic: {requested_topic}."
         if requested_topic
-        else "Pick ONE trending topic/format inspired by the trending kids references below (without copying any creator's title, script, or copyrighted characters)."
+        else "Pick ONE high-curiosity Science, Human Body, or Science Myth-Busting topic for kids inspired by the trending kids references below (without copying any creator's title, script, or copyrighted characters). Open with a punchy 1-second hook question and close with a loop-friendly takeaway."
     )
     fix_instruction = (
         f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug."
