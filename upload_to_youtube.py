@@ -1,0 +1,200 @@
+"""Direct, 100% free YouTube Shorts uploader using official YouTube Data API v3.
+Works on both Windows and Linux (GitHub Actions) and logs every upload to upload_history.csv.
+"""
+
+import argparse
+import csv
+import json
+import os
+import sys
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(line_buffering=True)
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(line_buffering=True)
+
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube",
+]
+IST = timezone(timedelta(hours=5, minutes=30))
+ROOT_DIR = Path(__file__).resolve().parent
+
+
+def get_authenticated_service(secrets_file: Path, token_file: Path):
+    from googleapiclient.discovery import build
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
+    creds = None
+    if token_file.exists():
+        creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)
+
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            print("Refreshing YouTube credentials...", flush=True)
+            creds.refresh(Request())
+            token_file.write_text(creds.to_json(), encoding="utf-8")
+        else:
+            if not secrets_file.exists():
+                raise SystemExit(f"Missing OAuth client secrets file: {secrets_file}")
+            if os.environ.get("CI"):
+                raise SystemExit(
+                    "YT_TOKEN_JSON is missing or cannot be refreshed in CI. Re-authorize locally and update the secret."
+                )
+            flow = InstalledAppFlow.from_client_secrets_file(str(secrets_file), scopes=SCOPES)
+            creds = flow.run_local_server(port=8080, prompt="consent", access_type="offline")
+            token_file.write_text(creds.to_json(), encoding="utf-8")
+
+    return build("youtube", "v3", credentials=creds)
+
+
+def get_channel_info(youtube) -> tuple[str, str]:
+    try:
+        res = youtube.channels().list(part="snippet", mine=True).execute()
+        items = res.get("items", [])
+        if items:
+            return items[0]["id"], items[0]["snippet"]["title"]
+    except Exception as exc:
+        print(f"Warning: could not fetch channel info: {exc}")
+    return "", ""
+
+
+def append_history(
+    history_csv: Path,
+    channel_id: str,
+    channel_title: str,
+    video_id: str,
+    title: str,
+    privacy: str,
+    status: str,
+):
+    is_new = not history_csv.exists()
+    shorts_url = f"https://youtube.com/shorts/{video_id}" if video_id else ""
+    now_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+    with history_csv.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        if is_new:
+            writer.writerow(
+                [
+                    "timestamp_ist",
+                    "channel_id",
+                    "channel_title",
+                    "video_id",
+                    "shorts_url",
+                    "title",
+                    "privacy",
+                    "status",
+                ]
+            )
+        writer.writerow(
+            [now_ist, channel_id, channel_title, video_id, shorts_url, title, privacy, status]
+        )
+
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        with open(summary_path, "a", encoding="utf-8") as sf:
+            sf.write("### Daily YouTube Short Upload Report\n\n")
+            sf.write(f"- **Channel:** {channel_title} (`{channel_id}`)\n")
+            sf.write(f"- **Title:** {title}\n")
+            sf.write(f"- **Visibility:** `{privacy}`\n")
+            sf.write(f"- **Status:** `{status}`\n")
+            if shorts_url:
+                sf.write(f"- **Shorts URL:** {shorts_url}\n")
+
+
+def upload_video(
+    youtube,
+    video_path: Path,
+    title: str,
+    description: str,
+    tags: list[str],
+    category_id: str,
+    privacy_status: str,
+):
+    from googleapiclient.http import MediaFileUpload
+
+    print(f"Uploading: {video_path.name} | Title: {title} | Visibility: {privacy_status}")
+    body = {
+        "snippet": {
+            "title": title[:100],
+            "description": description,
+            "tags": tags,
+            "categoryId": str(category_id),
+            "defaultLanguage": "en",
+        },
+        "status": {
+            "privacyStatus": privacy_status,
+            "selfDeclaredMadeForKids": False,
+            "embeddable": True,
+        },
+    }
+    media = MediaFileUpload(str(video_path), chunksize=-1, resumable=True, mimetype="video/mp4")
+    request = youtube.videos().insert(part=",".join(body.keys()), body=body, media_body=media)
+
+    response = None
+    last_pct = -1
+    while response is None:
+        status, response = request.next_chunk()
+        if status:
+            pct = int(status.progress() * 100)
+            if pct != last_pct and pct % 20 == 0:
+                print(f"Upload progress: {pct}%", flush=True)
+                last_pct = pct
+
+    video_id = response.get("id", "")
+    print(f"Upload complete! Video ID: {video_id}")
+    print(f"Shorts URL: https://youtube.com/shorts/{video_id}")
+    return video_id
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Upload YouTube Shorts")
+    parser.add_argument("target", help="Path to project directory or MP4 video file")
+    parser.add_argument("--privacy", choices=["public", "unlisted", "private"], default="public")
+    parser.add_argument("--category", default="27", help="27=Education, 23=Comedy")
+    parser.add_argument("--secrets", default=None, help="Path to client_secret.json")
+    parser.add_argument("--token", default=None, help="Path to token.json")
+    args = parser.parse_args()
+
+    target_path = Path(args.target).resolve()
+    secrets_file = Path(args.secrets or os.environ.get("YT_CLIENT_SECRET_PATH") or (ROOT_DIR / "client_secret.json"))
+    token_file = Path(args.token or os.environ.get("YT_TOKEN_PATH") or (ROOT_DIR / "token.json"))
+    history_csv = ROOT_DIR / "upload_history.csv"
+
+    if target_path.is_dir():
+        renders_dir = target_path / "renders"
+        mp4_files = sorted(renders_dir.glob("*.mp4"))
+        if not mp4_files:
+            raise SystemExit(f"No rendered MP4 found in {renders_dir}")
+        video_path = mp4_files[0]
+        script_file = target_path / "script.json"
+        title = f"{target_path.name} #Shorts"
+        description = f"{title}\n\n#Shorts"
+        tags = ["Shorts", "Science"]
+        if script_file.exists():
+            sc = json.loads(script_file.read_text(encoding="utf-8"))
+            title = sc.get("yt_title") or f"{sc.get('title', target_path.name)} #Shorts"
+            description = sc.get("yt_description") or f"{title}\n\n#Shorts"
+            tags = sc.get("yt_tags") or ["Shorts", "Science"]
+    else:
+        video_path = target_path
+        title = f"{video_path.stem} #Shorts"
+        description = f"{title}\n\n#Shorts"
+        tags = ["Shorts"]
+
+    youtube = get_authenticated_service(secrets_file, token_file)
+    channel_id, channel_title = get_channel_info(youtube)
+    try:
+        video_id = upload_video(youtube, video_path, title, description, tags, args.category, args.privacy)
+        append_history(history_csv, channel_id, channel_title, video_id, title, args.privacy, "uploaded")
+    except Exception:
+        append_history(history_csv, channel_id, channel_title, "", title, args.privacy, "failed")
+        raise
+
+
+if __name__ == "__main__":
+    main()

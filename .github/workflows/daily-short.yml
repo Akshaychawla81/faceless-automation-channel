@@ -1,0 +1,114 @@
+name: Daily YouTube Short
+
+on:
+  schedule:
+    # 09:00 AM IST (Asia/Kolkata, UTC+5:30) = 03:30 UTC daily
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Optional topic override (leave blank to auto-pick)
+        required: false
+        default: ''
+      privacy:
+        description: YouTube visibility
+        required: false
+        default: 'public'
+        type: choice
+        options:
+          - public
+          - unlisted
+          - private
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Cache Kokoro & Whisper models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.faceless-shorts
+            ~/.cache/huggingface
+          key: faceless-models-v1
+
+      - name: Install system dependencies (ffmpeg & Chrome)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg wget gnupg ca-certificates libasound2t64 || sudo apt-get install -y -qq ffmpeg wget gnupg ca-certificates
+          if ! command -v google-chrome >/dev/null 2>&1; then
+            wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo apt-get install -y -qq /tmp/chrome.deb || sudo apt-get -f install -y -qq
+          fi
+          google-chrome --version
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip -q
+          pip install -q numpy scipy kokoro-onnx faster-whisper google-api-python-client google-auth-oauthlib
+
+      - name: Pre-download voice & Whisper models (cached)
+        run: |
+          python scripts/voice.py --download
+          python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')"
+
+      - name: Restore YouTube OAuth credentials
+        env:
+          YT_CLIENT_SECRET_JSON: ${{ secrets.YT_CLIENT_SECRET_JSON }}
+          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
+        run: |
+          test -n "$YT_CLIENT_SECRET_JSON" || { echo "Missing YT_CLIENT_SECRET_JSON secret"; exit 1; }
+          test -n "$YT_TOKEN_JSON" || { echo "Missing YT_TOKEN_JSON secret"; exit 1; }
+          printf '%s' "$YT_CLIENT_SECRET_JSON" > client_secret.json
+          printf '%s' "$YT_TOKEN_JSON" > token.json
+
+      - name: Generate, render & upload Short to Tiny Minds TV
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_PRIVACY: ${{ inputs.privacy || 'public' }}
+          YT_CATEGORY: '27'
+          SHORT_TOPIC: ${{ inputs.topic || '' }}
+          SOFTWARE_GL: '1'
+          QS: '&res=0.6&aa=0&shadow=1024'
+          FPS: '24'
+        run: |
+          python scripts/run_daily.py
+
+      - name: Clean up local secret files
+        if: always()
+        run: rm -f client_secret.json token.json
+
+      - name: Upload rendered video & review sheet artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-short-${{ github.run_number }}
+          path: work/artifacts/*
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit upload report & topic history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in history.json upload_history.csv queue; do [ -e "$f" ] && git add "$f"; done
+          git diff --cached --quiet || git commit -m "chore: log daily YouTube upload [skip ci]"
+          git push
