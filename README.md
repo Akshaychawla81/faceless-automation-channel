@@ -23,11 +23,12 @@ Runs every day at **9:00 AM IST (`03:30 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** Tiny Minds TV
-- **Total Uploaded:** 0
-- **Total Runs Logged:** 0
-- **Last Updated:** 2026-11-28 15:26:18 IST
+- **Total Uploaded:** 1
+- **Total Runs Logged:** 1
+- **Last Updated:** 2026-11-28 16:15:00 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-11-28 16:14:59 IST | The Dinosaur with a Built-in Trumpet! 🎺 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/QEausv4l58U) |
 <!-- DASHBOARD_END -->
