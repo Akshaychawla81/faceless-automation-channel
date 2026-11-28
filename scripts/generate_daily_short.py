@@ -133,7 +133,8 @@ RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920):
   import * as K from './core/kit.js';
 - Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
 - Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.08, note: '...', draw(lt, d, t) {{ ... }} }}`.
-- Draw colorful, kid-friendly 2D cartoon illustrations directly using `ctx` (bright sky/space/ocean/meadow gradients or flat pastel fills, cute cartoon characters/kids/animals with expressive big eyes, smiling/talking mouths, waving arms, and bouncy motion using `lt`, `seg`, `eo`, `eio`, `eob`, plus `K.man(...)` when helpful, and `bigText(...)`).
+- Draw colorful, kid-friendly 2D cartoon illustrations directly using `ctx` (bright sky/space/ocean/meadow gradients or flat pastel fills using hex strings like `'#4FD1E8'`, cute cartoon characters/kids/animals with expressive big eyes, smiling/talking mouths, waving arms, and bouncy motion using `lt`, `seg`, `eo`, `eio`, `eob`, and `bigText(...)`).
+- STRICT API RULE — NEVER call undefined helpers! `C` ONLY has keys: `skin, pink, red, cyan, yellow, bg, pinkLight, pinkDark, skinShade, navy, xnavy, hair, hairHi, shirt, shirtShade, pants, pantsShade, ink, mouth, gum, gumEdge, white, stomachBg, stomachBgDark, stomachFold, floor, sky, leaf, pot, watch`. `K` ONLY has: `room, xray, insideStomach, man, gum, stomach, heart, stopwatch, calendar, pill, tag, redX, arrow, warning, chomper, burst, speedLines, shockLines, gutTube, ARM, armPose, foodAt`. For ANY other background or object (ocean, forest, space, dinosaurs, planets, etc.), draw directly on `ctx`!
 - Every `Wd('word', lineIndex)` MUST match a literal word inside `script_json.lines[lineIndex].text` (or just use `cut(i) + offset` so it never fails!).
 - Keep main visuals in y 260-1150 so they never collide with captions at y 1400.
 - Valid cue types for tools/mix.py: whoosh, slide, pop, plop, gulp, boing, bubbles, sizzle, sparkle, thud, slam, tock, zip, alarm.
@@ -210,6 +211,8 @@ def generate_project(requested_topic: str = "") -> Path:
             [py, str(ROOT / "scripts/voice.py"), str(proj_dir)],
             [py, str(ROOT / "scripts/words.py"), str(proj_dir)],
             ["node", "tools/capture.mjs", "check"],
+            ["node", "tools/capture.mjs", "cues"],
+            ["node", "tools/capture.mjs", "sheet", "review/preflight.jpg", "2", "6"],
         ):
             cwd = str(proj_dir) if cmd[0] == "node" else str(ROOT)
             res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
