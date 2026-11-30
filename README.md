@@ -23,13 +23,14 @@ Runs every day at **9:00 AM IST (`03:30 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** Tiny Minds TV
-- **Total Uploaded:** 3
-- **Total Runs Logged:** 3
-- **Last Updated:** 2026-11-29 17:53:35 IST
+- **Total Uploaded:** 4
+- **Total Runs Logged:** 4
+- **Last Updated:** 2026-11-30 19:43:02 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-11-30 19:43:02 IST | Does Sugar REALLY Make You Hyper? 🍭 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/i-SsEosojmY) |
 | 2026-11-29 17:53:35 IST | Can Carrots Give You Super Night Vision? 🥕 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/foGrrf1SAVo) |
 | 2026-11-29 00:01:59 IST | Why You SHOULD Play In The Dirt! 🌿 #Shorts #ScienceFacts | public | uploaded | [Watch Short](https://youtube.com/shorts/veA78_eGWSw) |
 | 2026-11-28 16:14:59 IST | The Dinosaur with a Built-in Trumpet! 🎺 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/QEausv4l58U) |
