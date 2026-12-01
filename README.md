@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 5
-- **Total Runs Logged:** 5
-- **Last Updated:** 2026-12-01 12:46:28 IST
+- **Total Uploaded:** 6
+- **Total Runs Logged:** 6
+- **Last Updated:** 2026-12-01 13:07:24 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-01 13:07:24 IST | The Secret Invisible Force of Magnets! 🧲 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/K2Ic1-UKu38) |
 | 2026-12-01 12:16:15 IST | The Science of Brain Freeze! 🍦🧊 #Shorts #TinyMindsTV | public | uploaded | [Watch Short](https://youtube.com/shorts/cTT2DdvVQng) |
 | 2026-11-30 19:43:02 IST | Does Sugar REALLY Make You Hyper? 🍭 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/i-SsEosojmY) |
 | 2026-11-29 17:53:35 IST | Can Carrots Give You Super Night Vision? 🥕 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/foGrrf1SAVo) |

@@ -9,7 +9,8 @@
     "why-playing-in-dirt-is-good",
     "carrots-night-vision-myth",
     "sugar-hyper-myth-busted",
-    "why-brain-freeze-happens"
+    "why-brain-freeze-happens",
+    "how-magnets-work"
   ],
   "uploads": [
     {
@@ -40,6 +41,12 @@
       "date_ist": "2026-12-01 12:16:16 IST",
       "slug": "why-brain-freeze-happens",
       "title": "The Science of Brain Freeze! 🍦🧊 #Shorts #TinyMindsTV",
+      "privacy": "public"
+    },
+    {
+      "date_ist": "2026-12-01 13:07:24 IST",
+      "slug": "how-magnets-work",
+      "title": "The Secret Invisible Force of Magnets! 🧲 #Shorts",
       "privacy": "public"
     }
   ]
