@@ -105,7 +105,7 @@ def build_prompt(
         else ""
     )
 
-    return f"""You create bright, cheerful, educational YouTube Shorts for a kids learning channel ("Tiny Minds TV", ages 5-11, 9:16 vertical, 30-40s).
+    return f"""You create super vibrant, fast-paced, colorful educational YouTube Shorts for a kids learning channel ("Tiny Minds TV", ages 5-11, 9:16 vertical, 18-24 seconds).
 {topic_instruction}
 
 TRENDING KIDS LEARNING REFERENCES TODAY:
@@ -127,23 +127,32 @@ Return ONLY two delimited sections in this exact format (no extra commentary bef
 import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
 ...
 
-RULES FOR script_json:
-- Keys: title, yt_title (<= 80 chars, fun & kid-friendly, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #KidsLearning), yt_tags (5-8 tags without #), voice ("af_bella" or "am_puck"), speed (1.0), lead (0.45), outro (0.9), gap (0.28), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (9-11 items).
-- Kid-friendly, warm, enthusiastic storytelling (~85-105 words total). Spell numbers out ("seven"). Safe, positive, accurate facts only.
-- Each line has "text" and "caps" (2-3 chunks separated by " | ", each chunk 1-3 uppercase words, exactly ONE word per chunk prefixed with *).
+RULES FOR script_json (SHORT & HIGH-RETENTION, 18-24 SECONDS):
+- Keys: title, yt_title (<= 80 chars, exciting & kid-friendly, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #KidsLearning), yt_tags (5-8 tags without #), voice ("af_bella" or "am_puck"), speed (1.06), lead (0.3), outro (0.6), gap (0.2), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (6-8 items).
+- Target 55-70 words TOTAL (~18-24 seconds) so kids watch 100% and loop! Never write boring parenting lectures ("sugar/carrots"); pick jaw-dropping science wonders, body mysteries, space/ocean facts, or quick "Did you know?" hooks.
+- Spell numbers out ("three", "seven"). Safe, positive, accurate facts only.
+- Each line has "text" and "caps" (1-2 chunks separated by " | ", each chunk 1-3 uppercase words, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
 
 RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920):
-- Must keep the EXACT imports of the reference src/shots.js:
+- Must keep the EXACT imports:
   import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
   import {{ L, Le, Wd, T }} from './core/timing.js';
   import * as K from './core/kit.js';
 - Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
-- Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.08, note: '...', draw(lt, d, t) {{ ... }} }}`.
-- Draw colorful, kid-friendly 2D cartoon illustrations directly using `ctx` (bright sky/space/ocean/meadow gradients or flat pastel fills using hex strings like `'#4FD1E8'`, cute cartoon characters/kids/animals with expressive big eyes, smiling/talking mouths, waving arms, and bouncy motion using `lt`, `seg`, `eo`, `eio`, `eob`, and `bigText(...)`).
-- STRICT API RULE — NEVER call undefined helpers! `C` ONLY has keys: `skin, pink, red, cyan, yellow, bg, pinkLight, pinkDark, skinShade, navy, xnavy, hair, hairHi, shirt, shirtShade, pants, pantsShade, ink, mouth, gum, gumEdge, white, stomachBg, stomachBgDark, stomachFold, floor, sky, leaf, pot, watch`. `K` ONLY has: `room, xray, insideStomach, man, gum, stomach, heart, stopwatch, calendar, pill, tag, redX, arrow, warning, chomper, burst, speedLines, shockLines, gutTube, ARM, armPose, foodAt`. `K.ARM` ONLY has keys: `down, mouth, point, wave, hip`. For ANY other background or object (ocean, forest, space, dinosaurs, planets, etc.), draw directly on `ctx`!
+- Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.1, note: '...', draw(lt, d, t) {{ ... }} }}`.
+- VISUAL QUALITY RULES (CRITICAL — NO BORING OR BLANK SCREENS):
+  - NEVER leave a solid flat-color empty background! EVERY single shot MUST start with a rich scenic backdrop: `K.skyScene(t)`, `K.skyScene(t, {{ night: true }})`, `K.spaceScene(t)`, `K.oceanScene(t)`, `K.labScene(t)`, `K.xray(t)`, or `K.room()`.
+  - EVERY shot MUST have visible motion (`cam` zoom, bouncing `K.kid(...)`, floating custom cartoon animals/planets/props drawn with `ctx`, `K.sparkles(...)`, `K.factCard(...)`, or `K.countdown(...)`) — NEVER keep the exact same static frame for more than 2.5 seconds!
+  - Use `K.kid({{ x: 540, y: 880, s: 1.0, mood: 'happy'|'shock'|'think', wave: lt, bounce: Math.abs(Math.sin(lt * 5)) * 0.6 }})` as your lively kids-channel mascot instead of adult `K.man` unless showing x-ray anatomy.
+  - EXACT SIGNATURES (do not guess extra `x` args!):
+    - `K.factCard(labelTxt, valueTxt, y = 240, sc = 1, col = '#FF595E')` — NO `x` argument! `valueTxt` MUST be a short readable string like `'NO BURPS!'` or `'300 BONES'`, NEVER a pixel number like `540`.
+    - `K.countdown(n, x = 540, y = 320, sc = 1, col = '#FF595E')`
+    - `K.redX(x = 540, y = 850, s = 1, a = 1)`
+    - `K.sparkles(x, y, t, count = 8, col = '#FFD43B')`
+  - Keep `K.factCard` / `K.countdown` / labels at y 200-440 and foreground props/characters at y 650-1080 so NOTHING overlaps captions at y 1400. Never draw opaque rectangles over scenes.
+- STRICT API RULE — NEVER call undefined helpers or reference `script_json` inside `shots.js`! `C` ONLY has keys: `skin, pink, red, cyan, yellow, bg, pinkLight, pinkDark, skinShade, navy, xnavy, hair, hairHi, shirt, shirtShade, pants, pantsShade, ink, mouth, gum, gumEdge, white, stomachBg, stomachBgDark, stomachFold, floor, sky, leaf, pot, watch`. `K` ONLY has: `skyScene, spaceScene, oceanScene, labScene, sparkles, factCard, countdown, kid, room, xray, insideStomach, man, gum, stomach, heart, stopwatch, calendar, pill, tag, redX, arrow, warning, chomper, burst, speedLines, shockLines, gutTube, ARM, armPose, foodAt`. `K.ARM` ONLY has keys: `down, mouth, point, wave, hip`. For custom animals/rockets/objects, draw directly on `ctx` with explicit hex colors!
 - Every `Wd('word', lineIndex)` MUST match a literal word inside `script_json.lines[lineIndex].text` (or just use `cut(i) + offset` so it never fails!).
-- Keep main visuals in y 260-1150 so they never collide with captions at y 1400.
 - Valid cue types for tools/mix.py: whoosh, slide, pop, plop, gulp, boing, bubbles, sizzle, sparkle, thud, slam, tock, zip, alarm.
 {fix_instruction}
 

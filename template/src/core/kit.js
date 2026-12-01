@@ -347,3 +347,220 @@ export function foodAt(u) {
   const P = FOOD_PATH, n = P.length - 1, k = clamp(u) * n, i = Math.min(n - 1, Math.floor(k)), f = k - i;
   return [lerp(P[i][0], P[i + 1][0], f), lerp(P[i][1], P[i + 1][1], f)];
 }
+
+// ═════════════════════════ KIDS CARTOON SCENES & MASCOTS ═════════════════════════
+function cloud(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#FFFFFF';
+  circle(0, 0, 56, '#FFFFFF'); circle(-52, 14, 42, '#FFFFFF'); circle(54, 14, 44, '#FFFFFF');
+  rr(-86, 10, 174, 46, 23); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+  ctx.restore();
+}
+
+/** Bright outdoor kids cartoon scene (sky gradient, smiling sun or moon+stars, drifting clouds, rolling hills). */
+export function skyScene(t = 0, { night = false } = {}) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  if (night) { g.addColorStop(0, '#0B132B'); g.addColorStop(0.7, '#1C2541'); g.addColorStop(1, '#2D3A64'); }
+  else { g.addColorStop(0, '#4CC9F0'); g.addColorStop(0.65, '#B8ECFF'); g.addColorStop(1, '#E8F9FF'); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  if (night) {
+    for (let i = 0; i < 36; i++) {
+      const sx = (rnd(i * 3 + 1) * W), sy = (rnd(i * 3 + 2) * 1150);
+      const tw = 0.45 + 0.55 * Math.sin(t * 3 + i * 1.7);
+      ctx.save(); ctx.globalAlpha = tw;
+      circle(sx, sy, 3 + rnd(i * 3 + 3) * 5, '#FFF3B0');
+      ctx.restore();
+    }
+    ctx.save(); ctx.translate(840, 260);
+    circle(0, 0, 96, '#FFE066'); circle(34, -22, 82, '#0B132B');
+    ctx.restore();
+  } else {
+    ctx.save(); ctx.translate(860, 250 + Math.sin(t * 1.5) * 10);
+    ctx.strokeStyle = '#FFD43B'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12 + t * 0.35;
+      line([[Math.cos(a) * 118, Math.sin(a) * 118], [Math.cos(a) * 155, Math.sin(a) * 155]], '#FFD43B', 14);
+    }
+    circle(0, 0, 96, '#FFD43B');
+    circle(-26, -10, 9, C.ink); circle(26, -10, 9, C.ink);
+    ctx.beginPath(); ctx.arc(0, 12, 24, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 7; ctx.stroke();
+    ctx.restore();
+    cloud(((t * 38 + 200) % (W + 300)) - 150, 260, 1.15);
+    cloud(((t * 24 + 780) % (W + 300)) - 150, 420, 0.85);
+  }
+  ctx.fillStyle = night ? '#1E5128' : '#70E000';
+  ctx.beginPath(); ctx.ellipse(260, 1740, 560, 320, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = night ? '#143D1D' : '#38B000';
+  ctx.beginPath(); ctx.ellipse(840, 1780, 620, 340, 0, 0, TAU); ctx.fill();
+  ctx.fillRect(0, 1650, W, 320);
+}
+
+/** Colorful outer space cartoon backdrop (nebula, twinkling stars, ringed planet). */
+export function spaceScene(t = 0) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#090D24'); g.addColorStop(0.5, '#191D4D'); g.addColorStop(1, '#2B1E5C');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.28;
+  circle(240, 420, 320, '#7209B7'); circle(860, 960, 360, '#4361EE');
+  ctx.restore();
+  for (let i = 0; i < 48; i++) {
+    const sx = rnd(i * 5 + 1) * W, sy = rnd(i * 5 + 2) * H;
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.5 + i));
+    ctx.save(); ctx.globalAlpha = tw;
+    circle(sx, sy, 2.5 + rnd(i * 5 + 3) * 5, i % 4 === 0 ? '#FFD43B' : '#FFFFFF');
+    ctx.restore();
+  }
+  ctx.save(); ctx.translate(820, 330 + Math.sin(t * 1.4) * 12);
+  circle(0, 0, 86, '#FF9F1C');
+  ctx.strokeStyle = '#FFD166'; ctx.lineWidth = 18;
+  ctx.beginPath(); ctx.ellipse(0, 0, 148, 34, -0.25, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+
+/** Underwater ocean cartoon backdrop (light rays, rising bubbles, sandy floor & seaweed). */
+export function oceanScene(t = 0) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#00B4D8'); g.addColorStop(0.55, '#0077B6'); g.addColorStop(1, '#03045E');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#CAF0F8';
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    const x0 = 160 + i * 240 + Math.sin(t + i) * 30;
+    ctx.moveTo(x0, 0); ctx.lineTo(x0 + 120, 0); ctx.lineTo(x0 + 260, 1500); ctx.lineTo(x0 - 40, 1500);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  for (let i = 0; i < 16; i++) {
+    const bx = 80 + rnd(i * 7 + 1) * 920;
+    const by = H - ((t * (70 + rnd(i * 7 + 2) * 80) + rnd(i * 7 + 3) * H) % H);
+    const br = 10 + rnd(i * 7 + 4) * 18;
+    ctx.save(); ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = '#CAF0F8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(bx + Math.sin(t * 2 + i) * 12, by, br, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.fillStyle = '#F4D35E';
+  ctx.beginPath(); ctx.ellipse(540, 1820, 760, 220, 0, 0, TAU); ctx.fill();
+  for (let i = 0; i < 6; i++) {
+    const sx = 90 + i * 185;
+    ctx.strokeStyle = i % 2 ? '#2EC4B6' : '#52B788'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx, 1740);
+    ctx.quadraticCurveTo(sx + Math.sin(t * 2.5 + i) * 42, 1600, sx + Math.cos(t * 2 + i) * 28, 1460);
+    ctx.stroke();
+  }
+}
+
+/** Playful kids science lab backdrop (bright teal wall, shelves, bubbling flasks). */
+export function labScene(t = 0) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#E0FBFC'); g.addColorStop(1, '#C2F0F7');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(14, 116, 144, 0.08)'; ctx.lineWidth = 4;
+  for (let x = 0; x < W; x += 90) line([[x, 0], [x, 1550]], 'rgba(14,116,144,0.07)', 4);
+  for (let y = 0; y < 1550; y += 90) line([[0, y], [W, y]], 'rgba(14,116,144,0.07)', 4);
+  rr(0, 1540, W, 380, 0); ctx.fillStyle = '#FFCA3A'; ctx.fill();
+  rr(0, 1540, W, 24, 0); ctx.fillStyle = '#F77F00'; ctx.fill();
+  for (const [fx, col] of [[150, '#FF595E'], [930, '#8AC926']]) {
+    ctx.save(); ctx.translate(fx, 1460);
+    circle(0, 20, 62, col); rr(-20, -90, 40, 70, 10); ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 20, 62, 0, TAU); ctx.stroke();
+    circle(Math.sin(t * 4 + fx) * 14, -100 - ((t * 90) % 120), 12, col);
+    ctx.restore();
+  }
+}
+
+/** Floating star sparkles around (x, y). */
+export function sparkles(x, y, t = 0, count = 8, col = '#FFD43B') {
+  for (let i = 0; i < count; i++) {
+    const a = i * TAU / count + t * 1.4;
+    const r = 130 + 35 * Math.sin(t * 4 + i);
+    const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+    const sc = 10 + 6 * Math.sin(t * 6 + i * 2);
+    ctx.save(); ctx.translate(px, py); ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, -sc); ctx.lineTo(sc * 0.35, -sc * 0.35); ctx.lineTo(sc, 0);
+    ctx.lineTo(sc * 0.35, sc * 0.35); ctx.lineTo(0, sc); ctx.lineTo(-sc * 0.35, sc * 0.35);
+    ctx.lineTo(-sc, 0); ctx.lineTo(-sc * 0.35, -sc * 0.35); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+}
+
+/** Crisp top badge card for facts / numbers (kept above y 450 so it never hits captions). */
+export function factCard(labelTxt, valueTxt, y = 240, sc = 1, col = '#FF595E') {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(540, y); ctx.scale(sc, sc);
+  rr(-360, -82, 720, 164, 34); ctx.fillStyle = 'rgba(15,23,42,0.22)'; ctx.fill();
+  rr(-366, -90, 720, 164, 34); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+  ctx.lineWidth = 8; ctx.strokeStyle = col; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = col; ctx.font = '900 38px Inter'; ctx.fillText(String(labelTxt).toUpperCase(), 0, -34);
+  ctx.fillStyle = C.ink; ctx.font = '900 64px Inter'; ctx.fillText(String(valueTxt), 0, 28);
+  ctx.restore();
+}
+
+/** Big playful cartoon countdown circle (3, 2, 1). */
+export function countdown(n, x = 540, y = 320, sc = 1, col = '#FF595E') {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  circle(6, 10, 96, 'rgba(15,23,42,0.22)');
+  circle(0, 0, 96, col);
+  ctx.lineWidth = 10; ctx.strokeStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(0, 0, 96, 0, TAU); ctx.stroke();
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '900 104px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(n), 0, 4);
+  ctx.restore();
+}
+
+/**
+ * Cute cartoon kid explorer mascot.
+ * o = { x, y, s, shirt, cap, mood: 'happy'|'shock'|'think'|'laugh', wave (0..1), bounce (0..1), talk (0..1) }
+ */
+export function kid(o = {}) {
+  const s = o.s || 1, shirt = o.shirt || '#FF595E', cap = o.cap || '#1982C4';
+  const dy = (o.bounce || 0) * -28;
+  ctx.save(); ctx.translate(o.x || 540, (o.y || 900) + dy); ctx.scale(s, s);
+  // shadow
+  ell(0, 290 - dy, 130, 26, 'rgba(0,0,0,0.16)');
+  // legs + sneakers
+  rr(-78, 120, 58, 130, 26); ctx.fillStyle = '#2B2D42'; ctx.fill();
+  rr(20, 120, 58, 130, 26); ctx.fillStyle = '#2B2D42'; ctx.fill();
+  rr(-92, 232, 82, 46, 22); ctx.fillStyle = '#FFCA3A'; ctx.fill();
+  rr(10, 232, 82, 46, 22); ctx.fillStyle = '#FFCA3A'; ctx.fill();
+  // hoodie body
+  rr(-108, -70, 216, 220, 68); ctx.fillStyle = shirt; ctx.fill();
+  ctx.lineWidth = 8; ctx.strokeStyle = C.ink; ctx.stroke();
+  // waving arms
+  const wv = Math.sin((o.wave || 0) * 6) * 0.45;
+  for (const sd of [-1, 1]) {
+    ctx.save(); ctx.translate(sd * 105, -20); ctx.rotate(sd * (0.4 + (sd > 0 ? wv : -wv * 0.4)));
+    rr(-22, 0, 44, 130, 22); ctx.fillStyle = shirt; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.ink; ctx.stroke();
+    circle(0, 132, 28, '#F4C2A0'); ctx.stroke();
+    ctx.restore();
+  }
+  // big cartoon head
+  circle(0, -185, 136, '#F4C2A0');
+  ctx.lineWidth = 8; ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.arc(0, -185, 136, 0, TAU); ctx.stroke();
+  // cap
+  ctx.beginPath(); ctx.arc(0, -210, 138, Math.PI, TAU); ctx.fillStyle = cap; ctx.fill(); ctx.stroke();
+  rr(-20, -225, 175, 34, 17); ctx.fillStyle = '#FFCA3A'; ctx.fill(); ctx.stroke();
+  // big expressive eyes + rosy cheeks
+  ell(-78, -145, 24, 14, '#FF758F'); ell(78, -145, 24, 14, '#FF758F');
+  for (const sd of [-1, 1]) {
+    ell(sd * 48, -185, 26, 30, '#FFFFFF'); ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.stroke();
+    circle(sd * 48, -182, 14, C.ink); circle(sd * 53, -190, 6, '#FFFFFF');
+  }
+  // mouth
+  const mood = o.mood || 'happy';
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  if (mood === 'shock') {
+    circle(0, -124, 24, '#6B2A2A');
+  } else if (mood === 'think') {
+    ctx.beginPath(); ctx.moveTo(-22, -126); ctx.quadraticCurveTo(0, -134, 24, -122); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(-38, -136); ctx.quadraticCurveTo(0, -90 - (o.talk || 0) * 14, 38, -136);
+    ctx.closePath(); ctx.fillStyle = '#6B2A2A'; ctx.fill(); ctx.stroke();
+    rr(-24, -136, 48, 11, 4); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+  }
+  ctx.restore();
+}

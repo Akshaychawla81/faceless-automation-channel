@@ -2,8 +2,8 @@ name: Daily YouTube Short
 
 on:
   schedule:
-    # 09:00 AM IST (Asia/Kolkata, UTC+5:30) = 03:30 UTC daily
-    - cron: '30 3 * * *'
+    # 04:45 PM IST (Asia/Kolkata, UTC+5:30) = 11:15 UTC daily (off-peak runner queue + after-school window)
+    - cron: '15 11 * * *'
   workflow_dispatch:
     inputs:
       topic:
