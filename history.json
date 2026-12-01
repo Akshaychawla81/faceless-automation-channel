@@ -11,7 +11,8 @@
     "sugar-hyper-myth-busted",
     "why-brain-freeze-happens",
     "how-magnets-work",
-    "five-second-rule-myth"
+    "five-second-rule-myth",
+    "do-camels-store-water-in-humps"
   ],
   "uploads": [
     {
@@ -54,6 +55,12 @@
       "date_ist": "2026-12-01 13:50:04 IST",
       "slug": "five-second-rule-myth",
       "title": "Is the 5-Second Rule REAL? 🍪 #Shorts",
+      "privacy": "public"
+    },
+    {
+      "date_ist": "2026-12-01 14:08:11 IST",
+      "slug": "do-camels-store-water-in-humps",
+      "title": "Do Camels REALLY Store Water In Their Humps? 🐪 #Shorts",
       "privacy": "public"
     }
   ]

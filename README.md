@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 7
-- **Total Runs Logged:** 7
-- **Last Updated:** 2026-12-01 13:50:04 IST
+- **Total Uploaded:** 8
+- **Total Runs Logged:** 8
+- **Last Updated:** 2026-12-01 14:08:11 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-01 14:08:11 IST | Do Camels REALLY Store Water In Their Humps? 🐪 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/TfLA8wUlGQ4) |
 | 2026-12-01 13:50:04 IST | Is the 5-Second Rule REAL? 🍪 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/Bix2bxN541E) |
 | 2026-12-01 13:07:24 IST | The Secret Invisible Force of Magnets! 🧲 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/K2Ic1-UKu38) |
 | 2026-12-01 12:16:15 IST | The Science of Brain Freeze! 🍦🧊 #Shorts #TinyMindsTV | public | uploaded | [Watch Short](https://youtube.com/shorts/cTT2DdvVQng) |
