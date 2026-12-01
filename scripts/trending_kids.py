@@ -15,12 +15,12 @@ if str(ROOT) not in sys.path:
 
 from upload_to_youtube import get_authenticated_service
 QUERIES = [
+    "science quiz for kids #shorts",
+    "true or false science quiz kids #shorts",
     "science facts for kids why #shorts",
     "human body facts for kids #shorts",
     "kids science myth busted #shorts",
     "amazing science facts for kids #shorts",
-    "how things work science for kids #shorts",
-    "everyday physics experiments for kids #shorts",
 ]
 
 

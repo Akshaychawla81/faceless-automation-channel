@@ -29,11 +29,11 @@ DEFAULT_MODELS = [
 ]
 
 TRENDING_FORMATS = [
-    "Human Body Science for Kids (e.g., why do we sneeze, how many bones do kids have, why does your stomach growl, how fast does your heart beat)",
-    "Science Myth-Busting (e.g., does sitting close to TV hurt eyes, does cracking knuckles cause damage, do carrots give night vision)",
-    "Everyday Physics & Chemistry 'Why?' (e.g., why does ice float, how do rainbows form, why does soap pop germs, why is the sky blue)",
-    "Gross-But-True Biology Facts (e.g., why do we get hiccups, why do onions make us cry, why do fingers wrinkle in water)",
-    "Mind-Blowing Kitchen Science (e.g., why does popcorn pop, why does baking soda fizz with vinegar, how do magnets stick)",
+    "Interactive 3-Second Science Quiz (e.g., 'Can you guess why... in 3 seconds?', 'True or False: Science Challenge!' with K.countdown(3/2/1) + mind-blowing reveal)",
+    "Human Body Science Quiz & Shockers (e.g., 'Guess how many bones babies have!', 'Why do we get hiccups?', 'Why fingers wrinkle in water')",
+    "Science Myth-Busting Quiz (e.g., 'True or False: lightning never strikes twice?', 'Do goldfish really have 3-second memory?')",
+    "Everyday Physics & Space 'Guess Why?' (e.g., 'Why does ice float?', 'Can you hear sound in space? 3-2-1!', 'Why do astronauts float?')",
+    "Nature & Ocean Superpowers Quiz (e.g., 'Which ocean creature has THREE hearts?', 'Why do fireflies glow?')",
 ]
 
 
@@ -97,7 +97,7 @@ def build_prompt(
     topic_instruction = (
         f"Use this exact kids-learning topic: {requested_topic}."
         if requested_topic
-        else "Pick ONE high-curiosity Science, Human Body, or Science Myth-Busting topic for kids inspired by the trending kids references below (without copying any creator's title, script, or copyrighted characters). Open with a punchy 1-second hook question and close with a loop-friendly takeaway."
+        else "Pick ONE high-retention Interactive 3-Second Science Quiz, True-or-False Myth Challenge, or 'Guess Why?' topic for kids inspired by the trending references below (without copying any creator's title, script, or copyrighted characters). Open with a 1-second challenge/question + 3-2-1 countdown (`K.countdown`) to hold viewers, reveal the surprising science answer, and close with a loop-friendly takeaway."
     )
     fix_instruction = (
         f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug."
