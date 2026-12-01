@@ -70,13 +70,13 @@ def main():
     rows = load_uploads()
     trending = load_trending()
     now_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
-    channel_name = "PopZapScience"
+    channel_name = "PopZap Science"
     update_readme(rows, now_ist, channel_name)
 
     uploaded = [r for r in rows if r.get("status") == "uploaded"]
     payload = {
         "channel": channel_name,
-        "channel_url": "https://www.youtube.com/channel/UCExbCF8qTWh02gwafITxeQA",
+        "channel_url": "https://www.youtube.com/@popzapscience",
         "schedule": "Daily at 4:45 PM IST",
         "total_uploaded": len(uploaded),
         "total_runs": len(rows),

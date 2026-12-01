@@ -80,7 +80,7 @@ jobs:
           printf '%s' "$YT_CLIENT_SECRET_JSON" > client_secret.json
           printf '%s' "$YT_TOKEN_JSON" > token.json
 
-      - name: Generate, render & upload kids Short to Tiny Minds TV
+      - name: Generate, render & upload kids Short to PopZap Science
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_PRIVACY: ${{ inputs.privacy || 'public' }}

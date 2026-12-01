@@ -22,10 +22,10 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 <!-- DASHBOARD_START -->
 ## Live Upload Report (Auto-Updated)
 
-- **Channel:** PopZapScience
+- **Channel:** PopZap Science
 - **Total Uploaded:** 5
 - **Total Runs Logged:** 5
-- **Last Updated:** 2026-12-01 12:33:04 IST
+- **Last Updated:** 2026-12-01 12:46:28 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
