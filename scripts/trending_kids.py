@@ -15,19 +15,61 @@ if str(ROOT) not in sys.path:
 
 from upload_to_youtube import get_authenticated_service
 QUERIES = [
-    "science quiz for kids #shorts",
-    "true or false science quiz kids #shorts",
-    "science facts for kids why #shorts",
-    "human body facts for kids #shorts",
-    "kids science myth busted #shorts",
+    "science quiz #shorts",
+    "science facts #shorts",
+    "human body facts #shorts",
+    "did you know science #shorts",
+    "science myth busted #shorts",
     "amazing science facts for kids #shorts",
 ]
+
+
+def _search_query(youtube, query: str, days: int | None, max_results: int = 15) -> list[dict]:
+    kwargs = dict(
+        part="snippet",
+        q=query,
+        type="video",
+        videoDuration="short",
+        order="viewCount",
+        relevanceLanguage="en",
+        safeSearch="strict",
+        maxResults=max_results,
+    )
+    if days is not None:
+        kwargs["publishedAfter"] = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    search_res = youtube.search().list(**kwargs).execute()
+    video_ids = [
+        item["id"]["videoId"]
+        for item in search_res.get("items", [])
+        if item.get("id", {}).get("videoId")
+    ]
+    if not video_ids:
+        return []
+
+    stats_res = youtube.videos().list(part="snippet,statistics", id=",".join(video_ids)).execute()
+    results = []
+    for v in stats_res.get("items", []):
+        sn = v.get("snippet", {})
+        st = v.get("statistics", {})
+        results.append(
+            {
+                "video_id": v.get("id", ""),
+                "title": sn.get("title", ""),
+                "channel": sn.get("channelTitle", ""),
+                "views": int(st.get("viewCount", 0) or 0),
+                "tags": sn.get("tags", [])[:8],
+                "query": query,
+            }
+        )
+    return results
 
 
 def fetch_trending_kids_shorts(
     secrets_file: Path | None = None,
     token_file: Path | None = None,
     max_results: int = 8,
+    min_views: int = 10_000,
 ) -> list[dict]:
     secrets_path = secrets_file or Path(os.environ.get("YT_CLIENT_SECRET_PATH") or (ROOT / "client_secret.json"))
     token_path = token_file or Path(os.environ.get("YT_TOKEN_PATH") or (ROOT / "token.json"))
@@ -39,51 +81,18 @@ def fetch_trending_kids_shorts(
     try:
         youtube = get_authenticated_service(secrets_path, token_path)
         query = random.choice(QUERIES)
-        since = (datetime.now(timezone.utc) - timedelta(days=21)).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-        search_res = (
-            youtube.search()
-            .list(
-                part="snippet",
-                q=query,
-                type="video",
-                videoDuration="short",
-                order="viewCount",
-                publishedAfter=since,
-                relevanceLanguage="en",
-                safeSearch="strict",
-                maxResults=max_results,
-            )
-            .execute()
-        )
-        video_ids = [
-            item["id"]["videoId"]
-            for item in search_res.get("items", [])
-            if item.get("id", {}).get("videoId")
-        ]
-        if not video_ids:
-            return []
-
-        stats_res = (
-            youtube.videos()
-            .list(part="snippet,statistics", id=",".join(video_ids))
-            .execute()
-        )
         results = []
-        for v in stats_res.get("items", []):
-            sn = v.get("snippet", {})
-            st = v.get("statistics", {})
-            results.append(
-                {
-                    "video_id": v.get("id", ""),
-                    "title": sn.get("title", ""),
-                    "channel": sn.get("channelTitle", ""),
-                    "views": int(st.get("viewCount", 0) or 0),
-                    "tags": sn.get("tags", [])[:8],
-                    "query": query,
-                }
-            )
+        for days in (60, 180, None):
+            candidates = _search_query(youtube, query, days=days, max_results=15)
+            viral = [r for r in candidates if r["views"] >= min_views]
+            if len(viral) >= 4:
+                results = viral
+                break
+            if len(candidates) > len(results):
+                results = candidates
+
         results.sort(key=lambda x: x["views"], reverse=True)
+        results = results[:max_results]
         out_path = ROOT / "work" / "trending_snapshot.json"
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
