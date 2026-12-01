@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tiny Minds TV — Daily Automation Dashboard</title>
+  <title>PopZapScience — Daily Automation Dashboard</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -73,7 +73,7 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>Tiny Minds TV — Daily Shorts Dashboard</h1>
+        <h1 id="pageTitle">PopZapScience — Daily Shorts Dashboard</h1>
         <div class="sub" id="subtitle">Loading schedule &amp; upload report…</div>
       </div>
       <a class="btn" id="channelLink" href="https://www.youtube.com/channel/UCExbCF8qTWh02gwafITxeQA" target="_blank" rel="noopener">Open YouTube Channel ↗</a>
@@ -150,7 +150,10 @@
     fetch('./data.json?t=' + Date.now(), { cache: 'no-store' })
       .then(r => r.json())
       .then(d => {
-        document.getElementById('subtitle').textContent = `${d.channel || 'Tiny Minds TV'} · Automated Kids Learning Pipeline`;
+        const ch = d.channel || 'PopZapScience';
+        document.title = `${ch} — Daily Automation Dashboard`;
+        document.getElementById('pageTitle').textContent = `${ch} — Daily Shorts Dashboard`;
+        document.getElementById('subtitle').textContent = `${ch} · Automated Kids Science Pipeline`;
         if (d.channel_url) document.getElementById('channelLink').href = d.channel_url;
         document.getElementById('totalUploaded').textContent = d.total_uploaded ?? 0;
         document.getElementById('totalRuns').textContent = d.total_runs ?? 0;

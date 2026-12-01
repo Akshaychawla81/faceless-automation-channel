@@ -30,7 +30,7 @@ def load_trending() -> list[dict]:
         return []
 
 
-def update_readme(rows: list[dict], last_updated: str):
+def update_readme(rows: list[dict], last_updated: str, channel_name: str = "PopZapScience"):
     if not README_FILE.exists():
         return
     txt = README_FILE.read_text(encoding="utf-8")
@@ -39,7 +39,7 @@ def update_readme(rows: list[dict], last_updated: str):
         "<!-- DASHBOARD_START -->",
         "## Live Upload Report (Auto-Updated)",
         "",
-        f"- **Channel:** Tiny Minds TV",
+        f"- **Channel:** {channel_name}",
         f"- **Total Uploaded:** {len(uploaded)}",
         f"- **Total Runs Logged:** {len(rows)}",
         f"- **Last Updated:** {last_updated}",
@@ -70,13 +70,14 @@ def main():
     rows = load_uploads()
     trending = load_trending()
     now_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
-    update_readme(rows, now_ist)
+    channel_name = "PopZapScience"
+    update_readme(rows, now_ist, channel_name)
 
     uploaded = [r for r in rows if r.get("status") == "uploaded"]
     payload = {
-        "channel": "Tiny Minds TV",
+        "channel": channel_name,
         "channel_url": "https://www.youtube.com/channel/UCExbCF8qTWh02gwafITxeQA",
-        "schedule": "Daily at 9:00 AM IST",
+        "schedule": "Daily at 4:45 PM IST",
         "total_uploaded": len(uploaded),
         "total_runs": len(rows),
         "last_updated_ist": now_ist,

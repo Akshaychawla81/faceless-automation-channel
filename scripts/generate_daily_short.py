@@ -105,7 +105,7 @@ def build_prompt(
         else ""
     )
 
-    return f"""You create super vibrant, fast-paced, colorful educational YouTube Shorts for a kids learning channel ("Tiny Minds TV", ages 5-11, 9:16 vertical, 18-24 seconds).
+    return f"""You create super vibrant, fast-paced, colorful educational YouTube Shorts for a kids science channel ("PopZapScience", ages 5-11, 9:16 vertical, 18-24 seconds).
 {topic_instruction}
 
 TRENDING KIDS LEARNING REFERENCES TODAY:
@@ -128,7 +128,7 @@ import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './
 ...
 
 RULES FOR script_json (SHORT & HIGH-RETENTION, 18-24 SECONDS):
-- Keys: title, yt_title (<= 80 chars, exciting & kid-friendly, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #KidsLearning), yt_tags (5-8 tags without #), voice ("af_bella" or "am_puck"), speed (1.06), lead (0.3), outro (0.6), gap (0.2), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (6-8 items).
+- Keys: title, yt_title (<= 80 chars, exciting & kid-friendly, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #PopZapScience #KidsScience), yt_tags (5-8 tags without #, include PopZapScience), voice ("af_bella" or "am_puck"), speed (1.06), lead (0.3), outro (0.6), gap (0.2), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (6-8 items).
 - Target 55-70 words TOTAL (~18-24 seconds) so kids watch 100% and loop! Never write boring parenting lectures ("sugar/carrots"); pick jaw-dropping science wonders, body mysteries, space/ocean facts, or quick "Did you know?" hooks.
 - Spell numbers out ("three", "seven"). Safe, positive, accurate facts only.
 - Each line has "text" and "caps" (1-2 chunks separated by " | ", each chunk 1-3 uppercase words, exactly ONE word per chunk prefixed with *).
