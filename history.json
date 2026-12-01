@@ -8,7 +8,8 @@
     "dinosaur-trumpet-head",
     "why-playing-in-dirt-is-good",
     "carrots-night-vision-myth",
-    "sugar-hyper-myth-busted"
+    "sugar-hyper-myth-busted",
+    "why-brain-freeze-happens"
   ],
   "uploads": [
     {
@@ -33,6 +34,12 @@
       "date_ist": "2026-11-30 19:43:02 IST",
       "slug": "sugar-hyper-myth-busted",
       "title": "Does Sugar REALLY Make You Hyper? 🍭 #Shorts",
+      "privacy": "public"
+    },
+    {
+      "date_ist": "2026-12-01 12:16:16 IST",
+      "slug": "why-brain-freeze-happens",
+      "title": "The Science of Brain Freeze! 🍦🧊 #Shorts #TinyMindsTV",
       "privacy": "public"
     }
   ]
