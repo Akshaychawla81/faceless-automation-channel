@@ -131,19 +131,20 @@ RULES FOR script_json (SHORT & HIGH-RETENTION, 18-24 SECONDS):
 - Keys: title, yt_title (<= 80 chars, exciting & kid-friendly, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #PopZapScience #KidsScience), yt_tags (5-8 tags without #, include PopZapScience), voice ("af_bella" or "am_puck"), speed (1.06), lead (0.3), outro (0.6), gap (0.2), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (6-8 items).
 - Target 55-70 words TOTAL (~18-24 seconds) so kids watch 100% and loop! Never write boring parenting lectures ("sugar/carrots"); pick jaw-dropping science wonders, body mysteries, space/ocean facts, or quick "Did you know?" hooks.
 - Spell numbers out ("three", "seven"). Safe, positive, accurate facts only.
-- Each line has "text" and "caps" (1-2 chunks separated by " | ", each chunk 1-3 uppercase words, exactly ONE word per chunk prefixed with *).
+- Each line has "text" and "caps" (1-2 chunks separated by " | ", strictly 1-2 short uppercase words per chunk so captions stay huge and never clip, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
 
-RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920):
+RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — "Giant Toy Lab" Best-Performing Style):
 - Must keep the EXACT imports:
   import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
   import {{ L, Le, Wd, T }} from './core/timing.js';
   import * as K from './core/kit.js';
 - Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
-- Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.1, note: '...', draw(lt, d, t) {{ ... }} }}`.
-- VISUAL QUALITY RULES (CRITICAL — NO BORING OR BLANK SCREENS):
-  - NEVER leave a solid flat-color empty background! EVERY single shot MUST start with a rich scenic backdrop: `K.skyScene(t)`, `K.skyScene(t, {{ night: true }})`, `K.spaceScene(t)`, `K.oceanScene(t)`, `K.labScene(t)`, `K.xray(t)`, or `K.room()`.
-  - EVERY shot MUST have visible motion (`cam` zoom, bouncing `K.kid(...)`, floating custom cartoon animals/planets/props drawn with `ctx`, `K.sparkles(...)`, `K.factCard(...)`, or `K.countdown(...)`) — NEVER keep the exact same static frame for more than 2.5 seconds!
+- Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.12, note: '...', draw(lt, d, t) {{ ... }} }}`.
+- VISUAL QUALITY RULES ("GIANT TOY LAB" — MAX RETENTION & SCROLL-STOPPING):
+  - Shot 1 (0s-2.5s) MUST be an instant visual hook: `K.labScene(t)` or `K.skyScene(t)` + shocked/excited `K.kid(...)` + an OVERSIZED animated central prop (>= 260px wide, e.g. giant magnet/planet/organ/rocket) + punchy `K.factCard(...)` badge.
+  - NEVER leave a solid flat-color empty background! Alternate bright backdrops across shots (`K.labScene(t)`, `K.spaceScene(t)`, `K.skyScene(t)`, `K.oceanScene(t)`, `K.xray(t)`, `K.room()`) so every cut feels fresh.
+  - Make ALL foreground cartoon objects BIG, BOLD, and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with visible motion in every shot (`cam` zoom, bouncing `K.kid(...)`, orbiting/flying objects, `K.sparkles(...)`, `K.factCard(...)`, `K.countdown(...)`) — NEVER keep tiny icons or static frames.
   - Use `K.kid({{ x: 540, y: 880, s: 1.0, mood: 'happy'|'shock'|'think', wave: lt, bounce: Math.abs(Math.sin(lt * 5)) * 0.6 }})` as your lively kids-channel mascot instead of adult `K.man` unless showing x-ray anatomy.
   - EXACT SIGNATURES (do not guess extra `x` args!):
     - `K.factCard(labelTxt, valueTxt, y = 240, sc = 1, col = '#FF595E')` — NO `x` argument! `valueTxt` MUST be a short readable string like `'NO BURPS!'` or `'300 BONES'`, NEVER a pixel number like `540`.
