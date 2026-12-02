@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 8
-- **Total Runs Logged:** 8
-- **Last Updated:** 2026-12-01 14:08:11 IST
+- **Total Uploaded:** 9
+- **Total Runs Logged:** 9
+- **Last Updated:** 2026-12-02 14:32:39 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-02 14:32:39 IST | Does the Color RED Make Bulls Angry? 🐂 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/b4PQMwapL9s) |
 | 2026-12-01 14:08:11 IST | Do Camels REALLY Store Water In Their Humps? 🐪 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/TfLA8wUlGQ4) |
 | 2026-12-01 13:50:04 IST | Is the 5-Second Rule REAL? 🍪 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/Bix2bxN541E) |
 | 2026-12-01 13:07:24 IST | The Secret Invisible Force of Magnets! 🧲 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/K2Ic1-UKu38) |
