@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from trending_kids import fetch_trending_kids_shorts
+from trending_kids import fetch_channel_winners, fetch_trending_kids_shorts
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template"
@@ -82,6 +82,7 @@ def slugify(text: str) -> str:
 def build_prompt(
     past_topics: list[str],
     trending_refs: list[dict],
+    channel_winners: list[dict] | None = None,
     requested_topic: str = "",
     error_feedback: str = "",
 ) -> str:
@@ -93,10 +94,15 @@ def build_prompt(
         if trending_refs
         else json.dumps(TRENDING_FORMATS, indent=2)
     )
+    winners_block = (
+        f"\nYOUR OWN TOP-PERFORMING CHANNEL SHORTS (use these as inspiration for fresh sequel/sister topics, NEVER duplicate):\n{json.dumps(channel_winners, indent=2)}\n"
+        if channel_winners
+        else ""
+    )
     topic_instruction = (
         f"Use this exact kids-learning topic: {requested_topic}."
         if requested_topic
-        else "Pick ONE high-retention Interactive 3-Second Science Quiz, True-or-False Myth Challenge, or 'Guess Why?' topic for kids inspired by the trending references below (without copying any creator's title, script, or copyrighted characters). Open with a 1-second challenge/question + 3-2-1 countdown (`K.countdown`) to hold viewers, reveal the surprising science answer, and close with a loop-friendly takeaway."
+        else "Pick ONE high-retention Interactive 3-Second Science Quiz or 'Try This / Happens to YOU Right Now' everyday myth inspired by the trending references and channel winners below (without copying any creator's title, script, or copyrighted characters). Open in mid-action with a 1-second personal test/question + 3-2-1 countdown (`K.countdown`), reveal the jaw-dropping science proof, and close with a loop-friendly twist."
     )
     fix_instruction = (
         f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug."
@@ -109,7 +115,7 @@ def build_prompt(
 
 TRENDING KIDS LEARNING REFERENCES TODAY:
 {trending_block}
-
+{winners_block}
 Already-used topics (DO NOT REPEAT):
 {json.dumps(past_topics, indent=2)}
 
@@ -128,7 +134,8 @@ import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './
 
 RULES FOR script_json (TIGHT & HIGH-RETENTION, 17-21 SECONDS):
 - Keys: title, yt_title (<= 55 chars, mobile-safe punchy curiosity hook with 1 emoji, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #PopZapScience #KidsScience), yt_tags (5-7 focused tags without #, include PopZapScience), voice ("af_bella" or "am_puck"), speed (1.08), lead (0.25), outro (0.4), gap (0.18), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (6-8 short punchy lines).
-- Target 45-58 words TOTAL (~17-21 seconds, NEVER exceed 22s!) so kids watch 100% and loop! Focus on relatable everyday food/body/object mysteries ("5-second rule", "why fingers wrinkle", "can fingers touch") — never dry textbook trivia or parenting lectures.
+- Target 45-58 words TOTAL (~17-21 seconds, NEVER exceed 22s!) so kids watch 100% and loop!
+- HOOK & PERSONAL TEST RULE: EVERY topic must pass the "Happens to YOU right now" test — relatable everyday food/body/object experiments the viewer can imagine trying immediately ("5-second rule", "why fingers wrinkle", "can you tickle yourself?", "can fingers touch"). NEVER open with passive historical trivia ("Did ancient people believe...") or parenting lectures!
 - Spell numbers out ("three", "seven"). Safe, positive, accurate facts only.
 - Each line has "text" and "caps" (1-2 chunks separated by " | ", strictly 1-2 short uppercase words per chunk so captions stay huge and never clip, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
@@ -142,7 +149,9 @@ RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — "Giant Toy 
 - Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
 - Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.12, note: '...', draw(lt, d, t) {{ ... }} }}`.
 - VISUAL QUALITY & RETENTION RULES ("GIANT TOY LAB" — ZERO DEAD FRAMES):
-  - Shot 1 (0s-2.5s) MUST start mid-action: `K.labScene(t)` or `K.skyScene(t)` + shocked/curious `K.kid(...)` + an OVERSIZED animated central prop (>= 260px wide, e.g. dropped cookie, giant magnet, brain, rocket) + punchy `K.factCard(...)` badge.
+  - SCROLL-STOPPING FRAME-1 RULE: Do NOT make Shot 1 (0s-2.5s) another repetitive wide shot of `K.kid` standing beside a medium icon! Pick ONE of these visually striking openings instead:
+    (A) EXTREME CLOSE-UP (`zoom: 0.40+`) filling the frame with an OVERSIZED kinetic prop (> 420px wide, e.g. cookie hitting tile floor, two fingers glowing millimeter-apart, ice melting on a giant tongue) while `K.kid` peeks/reacts from a corner; OR
+    (B) BOLD SPLIT-SCREEN `VS` CHALLENGE (contrasting left/right vertical panels comparing MYTH vs REALITY) + `K.factCard(...)` hook badge.
   - FAST CUT PACING: Use 7-9 shots total (matched to the 6-8 lines). NEVER hold any single shot longer than 3.0 seconds — split every explanation step into fresh visual angles or contrasting scenes (`K.labScene(t)`, `K.spaceScene(t)`, `K.skyScene(t)`, `K.oceanScene(t)`, `K.xray(t)`, `K.room()`).
   - ZERO OVERLAPPING UI CARDS: Call `K.factCard(...)` AT MOST ONCE per shot (y = 240). Never stack two `K.factCard`s in one shot or let text badges overlap `K.countdown(...)`.
   - CONTINUOUS MOTION & ZERO BLANK RECTANGLES: Make ALL foreground props BIG and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with constant animation (`cam` zoom, bouncing `K.kid`, orbiting/moving objects, `K.sparkles`) — NEVER draw a plain flat box/rectangle with text for several seconds, and NEVER apply negative `ctx.scale(-1, 1)` around labels/letters like `N`/`S`.
@@ -222,11 +231,17 @@ def generate_project(requested_topic: str = "") -> Path:
     )
     past_topics = history.get("topics", [])
     trending_refs = fetch_trending_kids_shorts()
+    channel_winners = fetch_channel_winners()
+    if channel_winners:
+        print(f"Channel winners loaded: {[w['title'] for w in channel_winners]}", flush=True)
 
     error_feedback = ""
     for attempt in range(1, 4):
         print(f"Generating kids-learning Short (attempt {attempt}/3)...", flush=True)
-        used_model, raw = call_gemini(build_prompt(past_topics, trending_refs, requested_topic, error_feedback), api_key)
+        used_model, raw = call_gemini(
+            build_prompt(past_topics, trending_refs, channel_winners, requested_topic, error_feedback),
+            api_key,
+        )
         print(f"Generated with model: {used_model}", flush=True)
         try:
             payload, shots_js = parse_response(raw)

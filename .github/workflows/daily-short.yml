@@ -92,7 +92,7 @@ jobs:
           YT_CATEGORY: '27'
           YT_MADE_FOR_KIDS: 'true'
           SHORT_TOPIC: ${{ inputs.topic || '' }}
-          FPS: '24'
+          FPS: '30'
         run: |
           python scripts/run_daily.py
 
