@@ -29,11 +29,10 @@ DEFAULT_MODELS = [
 ]
 
 TRENDING_FORMATS = [
-    "Interactive 3-Second Science Quiz (e.g., 'Can you guess why... in 3 seconds?', 'True or False: Science Challenge!' with K.countdown(3/2/1) + mind-blowing reveal)",
-    "Human Body Science Quiz & Shockers (e.g., 'Guess how many bones babies have!', 'Why do we get hiccups?', 'Why fingers wrinkle in water')",
-    "Science Myth-Busting Quiz (e.g., 'True or False: lightning never strikes twice?', 'Do goldfish really have 3-second memory?')",
-    "Everyday Physics & Space 'Guess Why?' (e.g., 'Why does ice float?', 'Can you hear sound in space? 3-2-1!', 'Why do astronauts float?')",
-    "Nature & Ocean Superpowers Quiz (e.g., 'Which ocean creature has THREE hearts?', 'Why do fireflies glow?')",
+    "Interactive 3-Second Everyday Myth Quiz (e.g., 'Can you sneeze with eyes open?', 'Is the five-second rule real?' with K.countdown(3/2/1) + visual proof)",
+    "Relatable Human Body Paradox (e.g., 'Why can't you tickle yourself?', 'Why do fingers wrinkle in water?', 'Can you breathe and swallow together?')",
+    "Household & Food Physics Mystery (e.g., 'Why doesn't glue stick inside the bottle?', 'Why does ice float instead of sink?')",
+    "Mind-Bending Scale Quiz (e.g., 'Can your fingers EVER actually touch?', 'Guess how many times you blink in a day!')",
 ]
 
 
@@ -105,7 +104,7 @@ def build_prompt(
         else ""
     )
 
-    return f"""You create super vibrant, fast-paced, colorful educational YouTube Shorts for a kids science channel ("PopZapScience", ages 5-11, 9:16 vertical, 18-24 seconds).
+    return f"""You create super vibrant, fast-paced, colorful educational YouTube Shorts for a kids science channel ("PopZapScience", ages 5-11, 9:16 vertical, 17-21 seconds STRICT MAX).
 {topic_instruction}
 
 TRENDING KIDS LEARNING REFERENCES TODAY:
@@ -127,12 +126,13 @@ Return ONLY two delimited sections in this exact format (no extra commentary bef
 import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
 ...
 
-RULES FOR script_json (SHORT & HIGH-RETENTION, 18-24 SECONDS):
-- Keys: title, yt_title (<= 80 chars, exciting & kid-friendly, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #PopZapScience #KidsScience), yt_tags (5-8 tags without #, include PopZapScience), voice ("af_bella" or "am_puck"), speed (1.06), lead (0.3), outro (0.6), gap (0.2), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (6-8 items).
-- Target 55-70 words TOTAL (~18-24 seconds) so kids watch 100% and loop! Never write boring parenting lectures ("sugar/carrots"); pick jaw-dropping science wonders, body mysteries, space/ocean facts, or quick "Did you know?" hooks.
+RULES FOR script_json (TIGHT & HIGH-RETENTION, 17-21 SECONDS):
+- Keys: title, yt_title (<= 55 chars, mobile-safe punchy curiosity hook with 1 emoji, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #PopZapScience #KidsScience), yt_tags (5-7 focused tags without #, include PopZapScience), voice ("af_bella" or "am_puck"), speed (1.08), lead (0.25), outro (0.4), gap (0.18), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (6-8 short punchy lines).
+- Target 45-58 words TOTAL (~17-21 seconds, NEVER exceed 22s!) so kids watch 100% and loop! Focus on relatable everyday food/body/object mysteries ("5-second rule", "why fingers wrinkle", "can fingers touch") — never dry textbook trivia or parenting lectures.
 - Spell numbers out ("three", "seven"). Safe, positive, accurate facts only.
 - Each line has "text" and "caps" (1-2 chunks separated by " | ", strictly 1-2 short uppercase words per chunk so captions stay huge and never clip, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
+- End the last line with a sharp twist or callback question that naturally loops straight back into Line 1 — NEVER end with a goodbye, "follow", "subscribe", or channel name plug!
 
 RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — "Giant Toy Lab" Best-Performing Style):
 - Must keep the EXACT imports:
@@ -141,11 +141,13 @@ RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — "Giant Toy 
   import * as K from './core/kit.js';
 - Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
 - Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.12, note: '...', draw(lt, d, t) {{ ... }} }}`.
-- VISUAL QUALITY RULES ("GIANT TOY LAB" — MAX RETENTION & SCROLL-STOPPING):
-  - Shot 1 (0s-2.5s) MUST be an instant visual hook: `K.labScene(t)` or `K.skyScene(t)` + shocked/excited `K.kid(...)` + an OVERSIZED animated central prop (>= 260px wide, e.g. giant magnet/planet/organ/rocket) + punchy `K.factCard(...)` badge.
-  - NEVER leave a solid flat-color empty background! Alternate bright backdrops across shots (`K.labScene(t)`, `K.spaceScene(t)`, `K.skyScene(t)`, `K.oceanScene(t)`, `K.xray(t)`, `K.room()`) so every cut feels fresh.
-  - Make ALL foreground cartoon objects BIG, BOLD, and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with visible motion in every shot (`cam` zoom, bouncing `K.kid(...)`, orbiting/flying objects, `K.sparkles(...)`, `K.factCard(...)`, `K.countdown(...)`) — NEVER keep tiny icons or static frames.
-  - Use `K.kid({{ x: 540, y: 880, s: 1.0, mood: 'happy'|'shock'|'think', wave: lt, bounce: Math.abs(Math.sin(lt * 5)) * 0.6 }})` as your lively kids-channel mascot instead of adult `K.man` unless showing x-ray anatomy.
+- VISUAL QUALITY & RETENTION RULES ("GIANT TOY LAB" — ZERO DEAD FRAMES):
+  - Shot 1 (0s-2.5s) MUST start mid-action: `K.labScene(t)` or `K.skyScene(t)` + shocked/curious `K.kid(...)` + an OVERSIZED animated central prop (>= 260px wide, e.g. dropped cookie, giant magnet, brain, rocket) + punchy `K.factCard(...)` badge.
+  - FAST CUT PACING: Use 7-9 shots total (matched to the 6-8 lines). NEVER hold any single shot longer than 3.0 seconds — split every explanation step into fresh visual angles or contrasting scenes (`K.labScene(t)`, `K.spaceScene(t)`, `K.skyScene(t)`, `K.oceanScene(t)`, `K.xray(t)`, `K.room()`).
+  - ZERO OVERLAPPING UI CARDS: Call `K.factCard(...)` AT MOST ONCE per shot (y = 240). Never stack two `K.factCard`s in one shot or let text badges overlap `K.countdown(...)`.
+  - CONTINUOUS MOTION & ZERO BLANK RECTANGLES: Make ALL foreground props BIG and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with constant animation (`cam` zoom, bouncing `K.kid`, orbiting/moving objects, `K.sparkles`) — NEVER draw a plain flat box/rectangle with text for several seconds, and NEVER apply negative `ctx.scale(-1, 1)` around labels/letters like `N`/`S`.
+  - ZERO PROMO OUTRO CARDS: NEVER draw `POPZAPSCIENCE`, `STAY SAFE`, `SUBSCRIBE`, or `FOLLOW` banners/cards in any shot. The final shot must show the payoff demonstration looping back to Shot 1.
+  - Use `K.kid({{ x: 540, y: 880, s: 1.0, mood: 'happy'|'shock'|'think', wave: lt, bounce: Math.abs(Math.sin(lt * 5)) * 0.6 }})` as your lively mascot instead of `K.man` unless showing x-ray anatomy.
   - EXACT SIGNATURES (do not guess extra `x` args!):
     - `K.factCard(labelTxt, valueTxt, y = 240, sc = 1, col = '#FF595E')` — NO `x` argument! `valueTxt` MUST be a short readable string like `'NO BURPS!'` or `'300 BONES'`, NEVER a pixel number like `540`.
     - `K.countdown(n, x = 540, y = 320, sc = 1, col = '#FF595E')`
@@ -175,6 +177,37 @@ def parse_response(raw: str) -> tuple[dict, str]:
     meta_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", meta_part.strip(), flags=re.IGNORECASE)
     shots_js = re.sub(r"^```(?:js|javascript)?\s*|\s*```$", "", shots_part.strip(), flags=re.IGNORECASE)
     return json.loads(meta_txt), shots_js
+
+
+BANNED_OUTRO_TERMS = ("POPZAPSCIENCE", "STAY SAFE", "SUBSCRIBE", "FOLLOW FOR MORE")
+
+
+def validate_shots_source(shots_js: str) -> list[str]:
+    """Catch static promo outro banners before running TTS and headless Chrome."""
+    upper = shots_js.upper()
+    hits = [term for term in BANNED_OUTRO_TERMS if term in upper]
+    if hits:
+        return [f"Remove promo/outro text ({', '.join(hits)}) from shots.js and end cleanly on a visual loop."]
+    return []
+
+
+def validate_timing_quality(proj_dir: Path, check_stdout: str) -> list[str]:
+    """Enforce tight 17-22s total runtime and fast <=4.0s per-shot pacing."""
+    issues: list[str] = []
+    lines_file = proj_dir / "data/lines.json"
+    if lines_file.exists():
+        dur = float(json.loads(lines_file.read_text(encoding="utf-8")).get("duration", 0) or 0)
+        if dur > 22.5:
+            issues.append(f"Total audio duration is {dur:.2f}s (must be <= 22.0s; trim to 45-58 words total).")
+
+    spans = re.findall(r"^S\d+\s+([0-9.]+)\s+→\s+([0-9.]+)", check_stdout, re.MULTILINE)
+    if spans:
+        max_shot = max(float(e) - float(s) for s, e in spans)
+        if max_shot > 4.0:
+            issues.append(
+                f"Longest shot lasts {max_shot:.2f}s (keep every shot <= 3.0s; split long explanations into fresh cuts)."
+            )
+    return issues
 
 
 def generate_project(requested_topic: str = "") -> Path:
@@ -220,13 +253,27 @@ def generate_project(requested_topic: str = "") -> Path:
         )
         (proj_dir / "src/shots.js").write_text(shots_js, encoding="utf-8")
 
-        syn = subprocess.run(["node", "--check", str(proj_dir / "src/shots.js")], capture_output=True, text=True)
+        syn = subprocess.run(
+            ["node", "--check", str(proj_dir / "src/shots.js")],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
         if syn.returncode != 0:
             error_feedback = f"node --check src/shots.js failed:\n{syn.stderr}"
             print(f"Attempt {attempt} failed syntax check: {error_feedback}", flush=True)
             continue
 
+        src_issues = validate_shots_source(shots_js)
+        if src_issues and attempt < 3:
+            error_feedback = " ".join(src_issues)
+            print(f"Attempt {attempt} failed source quality gate: {error_feedback}", flush=True)
+            continue
+
         py = sys.executable
+        check_stdout = ""
+        failed_step = False
         for cmd in (
             [py, str(ROOT / "scripts/voice.py"), str(proj_dir)],
             [py, str(ROOT / "scripts/words.py"), str(proj_dir)],
@@ -235,14 +282,36 @@ def generate_project(requested_topic: str = "") -> Path:
             ["node", "tools/capture.mjs", "sheet", "review/preflight.jpg", "2", "6"],
         ):
             cwd = str(proj_dir) if cmd[0] == "node" else str(ROOT)
-            res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+            res = subprocess.run(
+                cmd,
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
             if res.returncode != 0:
                 error_feedback = f"Command {' '.join(cmd)} failed:\n{res.stdout}\n{res.stderr}"
                 print(f"Attempt {attempt} failed check: {error_feedback[:400]}", flush=True)
+                failed_step = True
                 break
-        else:
-            print(f"Inspired by: {payload.get('inspired_by', 'trending kids formats')}")
-            return proj_dir
+            if cmd[-1] == "check":
+                check_stdout = res.stdout
+
+        if failed_step:
+            continue
+
+        timing_issues = validate_timing_quality(proj_dir, check_stdout)
+        if timing_issues:
+            msg = " ".join(timing_issues)
+            if attempt < 3:
+                error_feedback = msg
+                print(f"Attempt {attempt} failed retention gate: {msg}", flush=True)
+                continue
+            print(f"Warning on final attempt: {msg}", flush=True)
+
+        print(f"Inspired by: {payload.get('inspired_by', 'trending kids formats')}")
+        return proj_dir
 
     raise RuntimeError(f"Failed to generate a valid Short after 3 attempts. Last error:\n{error_feedback}")
 

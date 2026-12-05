@@ -2,8 +2,8 @@ name: Daily YouTube Short
 
 on:
   schedule:
-    # 04:45 PM IST (Asia/Kolkata, UTC+5:30) = 11:15 UTC daily (off-peak runner queue + after-school window)
-    - cron: '15 11 * * *'
+    # 02:30 PM IST (09:00 UTC) gives runners 4h buffer before deterministic 6:30 PM IST (13:00 UTC) publishAt
+    - cron: '0 9 * * *'
   workflow_dispatch:
     inputs:
       topic:
@@ -11,7 +11,7 @@ on:
         required: false
         default: ''
       privacy:
-        description: YouTube visibility
+        description: YouTube visibility (when publish_at_utc is blank)
         required: false
         default: 'public'
         type: choice
@@ -19,6 +19,10 @@ on:
           - public
           - unlisted
           - private
+      publish_at_utc:
+        description: Optional UTC go-live HH:MM (e.g. 13:00 for 6:30 PM IST; blank = immediate)
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -84,6 +88,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_PRIVACY: ${{ inputs.privacy || 'public' }}
+          YT_PUBLISH_AT_UTC: ${{ github.event_name == 'schedule' && '13:00' || inputs.publish_at_utc || '' }}
           YT_CATEGORY: '27'
           YT_MADE_FOR_KIDS: 'true'
           SHORT_TOPIC: ${{ inputs.topic || '' }}

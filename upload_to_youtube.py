@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -110,6 +111,31 @@ def append_history(
                 sf.write(f"- **Shorts URL:** {shorts_url}\n")
 
 
+def resolve_publish_at(spec: str, now_utc: datetime | None = None) -> str:
+    """Resolve HH:MM (UTC) or ISO timestamp to a future YouTube publishAt UTC string."""
+    raw = (spec or "").strip()
+    if not raw:
+        return ""
+    now = now_utc or datetime.now(timezone.utc)
+    m = re.fullmatch(r"(\d{1,2}):(\d{2})", raw)
+    if m:
+        hh, mm = int(m.group(1)), int(m.group(2))
+        if not (0 <= hh <= 23 and 0 <= mm <= 59):
+            raise ValueError(f"Invalid UTC HH:MM time: {raw}")
+        target = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if target <= now + timedelta(minutes=10):
+            target += timedelta(days=1)
+        return target.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    target = parsed.astimezone(timezone.utc)
+    if target <= now + timedelta(minutes=2):
+        raise ValueError(f"Explicit publishAt timestamp must be in the future: {raw}")
+    return target.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def upload_video(
     youtube,
     video_path: Path,
@@ -119,12 +145,22 @@ def upload_video(
     category_id: str,
     privacy_status: str,
     made_for_kids: bool = True,
+    publish_at: str = "",
 ):
     from googleapiclient.http import MediaFileUpload
 
+    effective_privacy = "private" if publish_at else privacy_status
+    sched_note = f" | PublishAt: {publish_at}" if publish_at else ""
     print(
-        f"Uploading: {video_path.name} | Title: {title} | Visibility: {privacy_status} | MadeForKids: {made_for_kids}"
+        f"Uploading: {video_path.name} | Title: {title} | Visibility: {effective_privacy}{sched_note} | MadeForKids: {made_for_kids}"
     )
+    status_body = {
+        "privacyStatus": effective_privacy,
+        "selfDeclaredMadeForKids": made_for_kids,
+        "embeddable": True,
+    }
+    if publish_at:
+        status_body["publishAt"] = publish_at
     body = {
         "snippet": {
             "title": title[:100],
@@ -133,11 +169,7 @@ def upload_video(
             "categoryId": str(category_id),
             "defaultLanguage": "en",
         },
-        "status": {
-            "privacyStatus": privacy_status,
-            "selfDeclaredMadeForKids": made_for_kids,
-            "embeddable": True,
-        },
+        "status": status_body,
     }
     media = MediaFileUpload(str(video_path), chunksize=4 * 1024 * 1024, resumable=True, mimetype="video/mp4")
     request = youtube.videos().insert(part=",".join(body.keys()), body=body, media_body=media)
@@ -183,8 +215,15 @@ def main():
         default=os.environ.get("YT_MADE_FOR_KIDS", "true").lower(),
         help="COPPA Made-for-Kids declaration (default: true)",
     )
+    parser.add_argument(
+        "--publish-at-utc",
+        default=os.environ.get("YT_PUBLISH_AT_UTC", ""),
+        help="Schedule go-live time in UTC (HH:MM like 13:00 for 6:30 PM IST, or ISO UTC); forces private + publishAt",
+    )
     args = parser.parse_args()
     made_for_kids = args.made_for_kids == "true"
+    publish_at = resolve_publish_at(args.publish_at_utc)
+    logged_privacy = f"scheduled:{publish_at}" if publish_at else args.privacy
 
     target_path = Path(args.target).resolve()
     secrets_file = Path(args.secrets or os.environ.get("YT_CLIENT_SECRET_PATH") or (ROOT_DIR / "client_secret.json"))
@@ -216,11 +255,19 @@ def main():
     channel_id, channel_title = get_channel_info(youtube)
     try:
         video_id = upload_video(
-            youtube, video_path, title, description, tags, args.category, args.privacy, made_for_kids=made_for_kids
+            youtube,
+            video_path,
+            title,
+            description,
+            tags,
+            args.category,
+            args.privacy,
+            made_for_kids=made_for_kids,
+            publish_at=publish_at,
         )
-        append_history(history_csv, channel_id, channel_title, video_id, title, args.privacy, "uploaded")
+        append_history(history_csv, channel_id, channel_title, video_id, title, logged_privacy, "uploaded")
     except Exception:
-        append_history(history_csv, channel_id, channel_title, "", title, args.privacy, "failed")
+        append_history(history_csv, channel_id, channel_title, "", title, logged_privacy, "failed")
         raise
 
 
