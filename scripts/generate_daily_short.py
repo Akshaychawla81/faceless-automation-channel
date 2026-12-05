@@ -1,5 +1,5 @@
-"""Generate an original, bright 2D cartoon kids-learning Short (Inside Out canvas engine)
-inspired by today's trending kids YouTube Shorts, using the free Gemini API (GEMINI_API_KEY).
+"""Generate an original, fast-paced, all-ages science Short (Inside Out canvas engine)
+inspired by today's trending science YouTube Shorts, using the free Gemini API (GEMINI_API_KEY).
 """
 
 import json
@@ -76,7 +76,7 @@ def call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
 
 def slugify(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    return s[:48] or "kids-daily-short"
+    return s[:48] or "science-daily-short"
 
 
 def build_prompt(
@@ -100,9 +100,9 @@ def build_prompt(
         else ""
     )
     topic_instruction = (
-        f"Use this exact kids-learning topic: {requested_topic}."
+        f"Use this exact science topic: {requested_topic}."
         if requested_topic
-        else "Pick ONE high-retention Interactive 3-Second Science Quiz or 'Try This / Happens to YOU Right Now' everyday myth inspired by the trending references and channel winners below (without copying any creator's title, script, or copyrighted characters). Open in mid-action with a 1-second personal test/question + 3-2-1 countdown (`K.countdown`), reveal the jaw-dropping science proof, and close with a loop-friendly twist."
+        else "Pick ONE high-retention Interactive 3-Second Science Quiz or 'Try This / Happens to YOU Right Now' everyday human-body/physics mystery inspired by the trending references and channel winners below (without copying any creator's title, script, or copyrighted characters). Open mid-action with a 1-second personal test/question + 3-2-1 countdown (`K.countdown`), reveal the jaw-dropping science proof, and close with a loop-friendly twist."
     )
     fix_instruction = (
         f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug."
@@ -110,10 +110,10 @@ def build_prompt(
         else ""
     )
 
-    return f"""You create super vibrant, fast-paced, colorful educational YouTube Shorts for a kids science channel ("PopZapScience", ages 5-11, 9:16 vertical, 17-21 seconds STRICT MAX).
+    return f"""You create super sharp, fast-paced, high-retention general-audience science YouTube Shorts for an all-ages science channel ("PopZapScience", teens & adults general audience, NOT a children's cartoon channel, 9:16 vertical, 17-21 seconds STRICT MAX).
 {topic_instruction}
 
-TRENDING KIDS LEARNING REFERENCES TODAY:
+TRENDING ALL-AGES SCIENCE REFERENCES TODAY:
 {trending_block}
 {winners_block}
 Already-used topics (DO NOT REPEAT):
@@ -125,38 +125,38 @@ Return ONLY two delimited sections in this exact format (no extra commentary bef
 {{
   "slug": "kebab-case-folder-name",
   "inspired_by": "brief note of which trending topic/format inspired this",
-  "summary": "1-sentence kid-friendly learning takeaway",
+  "summary": "1-sentence mind-blowing science takeaway",
   "script_json": {{ ... }}
 }}
 ===SHOTS_JS===
 import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
 ...
 
-RULES FOR script_json (TIGHT & HIGH-RETENTION, 17-21 SECONDS):
-- Keys: title, yt_title (<= 55 chars, mobile-safe punchy curiosity hook with 1 emoji, ending with #Shorts), yt_description (2-3 kid-friendly sentences + sources + #Shorts #PopZapScience #KidsScience), yt_tags (5-7 focused tags without #, include PopZapScience), voice ("af_bella" or "am_puck"), speed (1.08), lead (0.25), outro (0.4), gap (0.18), music ("bed"), sources (2+ real educational sources like NASA, National Geographic Kids, Britannica Kids), lines (6-8 short punchy lines).
-- Target 45-58 words TOTAL (~17-21 seconds, NEVER exceed 22s!) so kids watch 100% and loop!
-- HOOK & PERSONAL TEST RULE: EVERY topic must pass the "Happens to YOU right now" test — relatable everyday food/body/object experiments the viewer can imagine trying immediately ("5-second rule", "why fingers wrinkle", "can you tickle yourself?", "can fingers touch"). NEVER open with passive historical trivia ("Did ancient people believe...") or parenting lectures!
-- Spell numbers out ("three", "seven"). Safe, positive, accurate facts only.
+RULES FOR script_json (TIGHT & HIGH-RETENTION, 17-21 SECONDS, ALL AGES):
+- Keys: title, yt_title (<= 55 chars, mobile-safe punchy curiosity hook with 1 emoji, ending with #Shorts), yt_description (2 crisp curiosity sentences + 1 short debate question to spark comments + sources + #Shorts #PopZapScience #ScienceFacts — NEVER use #KidsScience or "for kids"), yt_tags (5-7 focused tags without #, include PopZapScience and ScienceFacts, NO kids tags), voice (vary naturally across "am_michael", "am_puck", "af_heart", "af_bella", "bm_george"), speed (1.08), lead (0.25), outro (0.4), gap (0.18), music ("bed"), sources (2+ real scientific sources like NASA, NIH, Nature, Smithsonian), lines (6-8 short punchy lines).
+- Target 45-58 words TOTAL (~17-21 seconds, NEVER exceed 22s!) so viewers watch 100% and loop!
+- HOOK & PERSONAL TEST RULE: EVERY topic must pass the "Happens to YOU right now" test — relatable everyday human-body/food/physics paradoxes anyone can feel or test immediately ("5-second rule", "why fingers wrinkle", "can you tickle yourself?", "can fingers actually touch"). NEVER open with passive historical trivia ("Did ancient people believe...") or preschool phrasing!
+- Spell numbers out ("three", "seven"). Accurate science only.
 - Each line has "text" and "caps" (1-2 chunks separated by " | ", strictly 1-2 short uppercase words per chunk so captions stay huge and never clip, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
-- End the last line with a sharp twist or callback question that naturally loops straight back into Line 1 — NEVER end with a goodbye, "follow", "subscribe", or channel name plug!
+- End the last line with a sharp twist or provocative question that naturally loops straight back into Line 1 — NEVER end with a goodbye, "follow", "subscribe", or channel name plug!
 
-RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — "Giant Toy Lab" Best-Performing Style):
+RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — All-Ages Visual Science Style):
 - Must keep the EXACT imports:
   import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
   import {{ L, Le, Wd, T }} from './core/timing.js';
   import * as K from './core/kit.js';
 - Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
 - Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.12, note: '...', draw(lt, d, t) {{ ... }} }}`.
-- VISUAL QUALITY & RETENTION RULES ("GIANT TOY LAB" — ZERO DEAD FRAMES):
-  - SCROLL-STOPPING FRAME-1 RULE: Do NOT make Shot 1 (0s-2.5s) another repetitive wide shot of `K.kid` standing beside a medium icon! Pick ONE of these visually striking openings instead:
-    (A) EXTREME CLOSE-UP (`zoom: 0.40+`) filling the frame with an OVERSIZED kinetic prop (> 420px wide, e.g. cookie hitting tile floor, two fingers glowing millimeter-apart, ice melting on a giant tongue) while `K.kid` peeks/reacts from a corner; OR
+- VISUAL QUALITY & RETENTION RULES (ALL-AGES SCIENCE — ZERO DEAD FRAMES):
+  - SCROLL-STOPPING FRAME-1 RULE: Do NOT make Shot 1 (0s-2.5s) a child cartoon mascot standing beside an icon! Avoid `K.kid(...)` altogether so videos stay clearly general-audience/all-ages! Pick ONE of these high-CTR Frame-1 openings:
+    (A) EXTREME CLOSE-UP (`zoom: 0.40+`) filling the frame with an OVERSIZED kinetic diagram/object (> 420px wide, e.g. cookie hitting tile floor, two fingers glowing millimeter-apart, ice on a tongue, pulsing heart/brain) or dramatic `K.man({{ x: 540, y: 1120, s: 1.5, xray: true, ... }})` + `K.shockLines(...)`; OR
     (B) BOLD SPLIT-SCREEN `VS` CHALLENGE (contrasting left/right vertical panels comparing MYTH vs REALITY) + `K.factCard(...)` hook badge.
-  - FAST CUT PACING: Use 7-9 shots total (matched to the 6-8 lines). NEVER hold any single shot longer than 3.0 seconds — split every explanation step into fresh visual angles or contrasting scenes (`K.labScene(t)`, `K.spaceScene(t)`, `K.skyScene(t)`, `K.oceanScene(t)`, `K.xray(t)`, `K.room()`).
+  - FAST CUT PACING: Use 7-9 shots total (matched to the 6-8 lines). NEVER hold any single shot longer than 3.0 seconds — split every explanation step into fresh visual angles or contrasting scenes (`K.xray(t)`, `K.insideStomach(t)`, `K.spaceScene(t)`, `K.oceanScene(t)`, `K.labScene(t)`, `K.room()`).
   - ZERO OVERLAPPING UI CARDS: Call `K.factCard(...)` AT MOST ONCE per shot (y = 240). Never stack two `K.factCard`s in one shot or let text badges overlap `K.countdown(...)`.
-  - CONTINUOUS MOTION & ZERO BLANK RECTANGLES: Make ALL foreground props BIG and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with constant animation (`cam` zoom, bouncing `K.kid`, orbiting/moving objects, `K.sparkles`) — NEVER draw a plain flat box/rectangle with text for several seconds, and NEVER apply negative `ctx.scale(-1, 1)` around labels/letters like `N`/`S`.
+  - CONTINUOUS MOTION & ZERO BLANK RECTANGLES: Make ALL foreground props BIG and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with constant animation (`cam` zoom, `K.man(...)` / `K.xray(t)`, orbiting/moving objects, `K.sparkles`) — NEVER draw a plain flat box/rectangle with text for several seconds, and NEVER apply negative `ctx.scale(-1, 1)` around labels/letters like `N`/`S`.
   - ZERO PROMO OUTRO CARDS: NEVER draw `POPZAPSCIENCE`, `STAY SAFE`, `SUBSCRIBE`, or `FOLLOW` banners/cards in any shot. The final shot must show the payoff demonstration looping back to Shot 1.
-  - Use `K.kid({{ x: 540, y: 880, s: 1.0, mood: 'happy'|'shock'|'think', wave: lt, bounce: Math.abs(Math.sin(lt * 5)) * 0.6 }})` as your lively mascot instead of `K.man` unless showing x-ray anatomy.
+  - Use `K.man(...)`, `K.xray(t)`, `K.insideStomach(t)`, `K.heart`, `K.stomach`, `K.stopwatch`, and custom-drawn `ctx` scientific diagrams for an all-ages explainer look. Do NOT use child mascot `K.kid(...)`.
   - EXACT SIGNATURES (do not guess extra `x` args!):
     - `K.factCard(labelTxt, valueTxt, y = 240, sc = 1, col = '#FF595E')` — NO `x` argument! `valueTxt` MUST be a short readable string like `'NO BURPS!'` or `'300 BONES'`, NEVER a pixel number like `540`.
     - `K.countdown(n, x = 540, y = 320, sc = 1, col = '#FF595E')`

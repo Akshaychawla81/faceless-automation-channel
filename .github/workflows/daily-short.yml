@@ -84,13 +84,13 @@ jobs:
           printf '%s' "$YT_CLIENT_SECRET_JSON" > client_secret.json
           printf '%s' "$YT_TOKEN_JSON" > token.json
 
-      - name: Generate, render & upload kids Short to PopZap Science
+      - name: Generate, render & upload science Short to PopZap Science
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YT_PRIVACY: ${{ inputs.privacy || 'public' }}
           YT_PUBLISH_AT_UTC: ${{ github.event_name == 'schedule' && '13:00' || inputs.publish_at_utc || '' }}
           YT_CATEGORY: '27'
-          YT_MADE_FOR_KIDS: 'true'
+          YT_MADE_FOR_KIDS: 'false'
           SHORT_TOPIC: ${{ inputs.topic || '' }}
           FPS: '30'
         run: |

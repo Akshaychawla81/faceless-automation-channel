@@ -1,5 +1,5 @@
-"""Fetch live trending kids-learning YouTube Shorts using the authenticated YouTube Data API v3.
-Falls back gracefully to curated kids-learning themes if search fails.
+"""Fetch live trending general-audience science YouTube Shorts using YouTube Data API v3.
+Also reads PopZap Science's own top-performing Shorts so Gemini clones winning angles.
 """
 
 import json
@@ -15,12 +15,12 @@ if str(ROOT) not in sys.path:
 
 from upload_to_youtube import get_authenticated_service
 QUERIES = [
-    "science myth busted #shorts",
-    "can you actually science #shorts",
-    "everyday science why #shorts",
+    "mind blowing science facts #shorts",
     "human body weird facts #shorts",
-    "true or false science quiz #shorts",
+    "science myth busted #shorts",
     "what happens if science #shorts",
+    "weird physics explained #shorts",
+    "did you know human body #shorts",
 ]
 
 

@@ -212,8 +212,8 @@ def main():
     parser.add_argument(
         "--made-for-kids",
         choices=["true", "false"],
-        default=os.environ.get("YT_MADE_FOR_KIDS", "true").lower(),
-        help="COPPA Made-for-Kids declaration (default: true)",
+        default=os.environ.get("YT_MADE_FOR_KIDS", "false").lower(),
+        help="COPPA Made-for-Kids declaration (default: false)",
     )
     parser.add_argument(
         "--publish-at-utc",
