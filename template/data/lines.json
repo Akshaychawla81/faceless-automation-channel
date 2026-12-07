@@ -1,67 +1,73 @@
 {
- "duration": 37.383,
+ "duration": 35.954,
  "voice": "am_michael",
  "speed": 1.0,
  "lines": [
   {
    "i": 0,
-   "text": "What happens if you hold your breath for as long as you can?",
-   "start": 0.35,
-   "end": 3.524
+   "text": "What happens if you swallow your gum?",
+   "start": 0.4,
+   "end": 2.222
   },
   {
    "i": 1,
-   "text": "For the first thirty seconds, nothing much.",
-   "start": 3.784,
-   "end": 6.048
+   "text": "Well, it slides down your throat and lands right in your stomach,",
+   "start": 2.502,
+   "end": 5.762
   },
   {
    "i": 2,
-   "text": "Your lungs are full, and your blood is still carrying plenty of oxygen.",
-   "start": 6.308,
-   "end": 10.764
+   "text": "where strong acid gets to work on it.",
+   "start": 6.312,
+   "end": 8.465
   },
   {
    "i": 3,
-   "text": "But carbon dioxide starts building up,",
-   "start": 11.024,
-   "end": 13.394
+   "text": "The sugar and flavor dissolve pretty quickly, but the gum base is a different story.",
+   "start": 8.745,
+   "end": 13.831
   },
   {
    "i": 4,
-   "text": "and that, not the lack of oxygen, is what makes you desperate to breathe.",
-   "start": 13.914,
-   "end": 18.332
+   "text": "It's a rubbery polymer, and your body simply can't break it down.",
+   "start": 14.111,
+   "end": 17.96
   },
   {
    "i": 5,
-   "text": "Your diaphragm starts twitching, trying to force a breath,",
-   "start": 18.592,
-   "end": 21.872
+   "text": "So does it stay there for seven years? Nope, that's a total myth.",
+   "start": 18.24,
+   "end": 22.078
   },
   {
    "i": 6,
-   "text": "and your heart actually slows down to save oxygen.",
-   "start": 22.352,
-   "end": 25.568
+   "text": "Your gut just keeps pushing it along,",
+   "start": 22.358,
+   "end": 24.268
   },
   {
    "i": 7,
-   "text": "Push even further, and your brain simply switches you off.",
-   "start": 25.828,
-   "end": 29.208
+   "text": "and within a few days, it's out of your system.",
+   "start": 24.798,
+   "end": 27.096
   },
   {
    "i": 8,
-   "text": "You pass out, and your body starts breathing again on its own.",
-   "start": 29.468,
-   "end": 32.976
+   "text": "But if you swallow a lot of gum all at once,",
+   "start": 27.376,
+   "end": 29.846
   },
   {
    "i": 9,
-   "text": "Which is why you should never try this underwater.",
-   "start": 33.236,
-   "end": 36.183
+   "text": "it can clump together and actually block your gut.",
+   "start": 30.246,
+   "end": 32.938
+  },
+  {
+   "i": 10,
+   "text": "So maybe, just spit it out.",
+   "start": 33.218,
+   "end": 34.774
   }
  ]
 }
