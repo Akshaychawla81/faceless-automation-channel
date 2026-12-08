@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 14
-- **Total Runs Logged:** 14
-- **Last Updated:** 2026-12-08 04:04:04 IST
+- **Total Uploaded:** 15
+- **Total Runs Logged:** 15
+- **Last Updated:** 2026-12-09 03:00:42 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-09 03:00:42 IST | Can You Fold Paper 7 Times? 📄 #Shorts | scheduled:2026-12-09T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/vFz0pTSjbsQ) |
 | 2026-12-08 04:04:04 IST | Can You Tickle Yourself? 🫵 #Shorts | scheduled:2026-12-08T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/KiRr53u-dic) |
 | 2026-12-06 15:00:03 IST | Why Your Foot Falls Asleep! ⚡ #Shorts | scheduled:2026-12-06T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/cGrBnsQ6Io0) |
 | 2026-12-05 18:01:55 IST | Are WORMS Eating Your Teeth? 🐛 #Shorts | scheduled:2026-12-05T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/0gya3lsTPQ4) |

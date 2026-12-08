@@ -18,7 +18,8 @@
     "broken-bones-stronger-myth",
     "do-worms-eat-your-teeth",
     "why-feet-fall-asleep",
-    "why-you-cant-tickle-yourself"
+    "why-you-cant-tickle-yourself",
+    "paper-folding-moon"
   ],
   "uploads": [
     {
@@ -103,6 +104,12 @@
       "date_ist": "2026-12-08 04:04:04 IST",
       "slug": "why-you-cant-tickle-yourself",
       "title": "Can You Tickle Yourself? 🫵 #Shorts",
+      "privacy": "public"
+    },
+    {
+      "date_ist": "2026-12-09 03:00:42 IST",
+      "slug": "paper-folding-moon",
+      "title": "Can You Fold Paper 7 Times? 📄 #Shorts",
       "privacy": "public"
     }
   ]
