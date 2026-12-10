@@ -29,7 +29,7 @@ export function buildCaptions(script) {
       if (idx < 0) idx = Math.max(from + (j ? 1 : 0), Math.min(ws.length - 1, Math.round(acc * ws.length / N)));
       idx = Math.max(0, Math.min(ws.length - 1, idx));
       acc += counts[j]; from = idx;
-      caps.push({ line: i, s: ws[idx].s - 0.05, words: c.split(/\s+/).map((w) => ({ txt: w.replace('*', ''), hi: w.startsWith('*') })) });
+      caps.push({ line: i, s: Math.max(0, ws[idx].s - 0.05), words: c.split(/\s+/).map((w) => ({ txt: w.replace('*', ''), hi: w.startsWith('*') })) });
     });
   });
   caps.forEach((c, k) => {
