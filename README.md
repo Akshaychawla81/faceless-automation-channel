@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 17
-- **Total Runs Logged:** 17
-- **Last Updated:** 2026-12-11 00:59:19 IST
+- **Total Uploaded:** 18
+- **Total Runs Logged:** 18
+- **Last Updated:** 2026-12-11 01:07:25 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-11 01:07:25 IST | Try the GHOST ARM Challenge! 👻 #Shorts | scheduled:2026-12-11T16:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/Yo4aN7TXdbQ) |
 | 2026-12-11 00:59:19 IST | Can You SNEEZE With Your Eyes Open? 😳 #Shorts | scheduled:2026-12-11T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/NSfoSufiwBU) |
 | 2026-12-10 05:28:36 IST | You Can't Hum Holding Your Nose! 👃 #Shorts | scheduled:2026-12-10T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/db2aIWoPBcI) |
 | 2026-12-09 03:00:42 IST | Can You Fold Paper 7 Times? 📄 #Shorts | scheduled:2026-12-09T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/vFz0pTSjbsQ) |
