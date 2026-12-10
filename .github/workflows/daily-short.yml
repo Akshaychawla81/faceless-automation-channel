@@ -2,8 +2,8 @@ name: Daily YouTube Short
 
 on:
   schedule:
-    # 02:30 PM IST (09:00 UTC) gives runners 4h buffer before deterministic 6:30 PM IST (13:00 UTC) publishAt
-    - cron: '0 9 * * *'
+    # 08:30 AM IST (03:00 UTC) gives runners a 10h buffer before deterministic 6:30 PM IST (13:00 UTC) publishAt
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       topic:
