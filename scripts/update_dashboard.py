@@ -77,7 +77,7 @@ def main():
     payload = {
         "channel": channel_name,
         "channel_url": "https://www.youtube.com/@popzapscience",
-        "schedule": "Daily at 4:45 PM IST",
+        "schedule": "Daily at 6:30 PM IST",
         "total_uploaded": len(uploaded),
         "total_runs": len(rows),
         "last_updated_ist": now_ist,

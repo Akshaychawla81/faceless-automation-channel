@@ -29,10 +29,10 @@ DEFAULT_MODELS = [
 ]
 
 TRENDING_FORMATS = [
-    "Interactive 3-Second Everyday Myth Quiz (e.g., 'Can you sneeze with eyes open?', 'Is the five-second rule real?' with K.countdown(3/2/1) + visual proof)",
-    "Relatable Human Body Paradox (e.g., 'Why can't you tickle yourself?', 'Why do fingers wrinkle in water?', 'Can you breathe and swallow together?')",
-    "Household & Food Physics Mystery (e.g., 'Why doesn't glue stick inside the bottle?', 'Why does ice float instead of sink?')",
-    "Mind-Bending Scale Quiz (e.g., 'Can your fingers EVER actually touch?', 'Guess how many times you blink in a day!')",
+    "Instant Physical Self-Test Dare (e.g., 'Can you sneeze with eyes open?', 'Try spinning your foot and drawing 6!', 'Can you swallow twice without water?')",
+    "99%-Fail Everyday Physics Paradox (e.g., 'Why can't you snap inside a cup?', 'Try balancing a broom on one finger!', 'Why do fingers wrinkle ONLY when wet?')",
+    "Brain vs. Body Reflex Glitch (e.g., 'Try blinking one eye while tapping your nose!', 'Why does your leg jump when tapped?', 'Can you breathe and swallow together?')",
+    "Visual Illusion & Scale Shock (e.g., 'Stare at this dot for 5 seconds!', 'Why can't you smell yourself?', 'Can your fingers EVER actually touch?')",
 ]
 
 
@@ -133,13 +133,15 @@ import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './
 ...
 
 RULES FOR script_json (TIGHT & HIGH-RETENTION, 17-21 SECONDS, ALL AGES):
-- Keys: title, yt_title (<= 55 chars, mobile-safe punchy curiosity hook with 1 emoji, ending with #Shorts), yt_description (2 crisp curiosity sentences + 1 short debate question to spark comments + sources + #Shorts #PopZapScience #ScienceFacts — NEVER use #KidsScience or "for kids"), yt_tags (5-7 focused tags without #, include PopZapScience and ScienceFacts, NO kids tags), voice (vary naturally across "am_michael", "am_puck", "af_heart", "af_bella", "bm_george"), speed (1.08), lead (0.06), outro (0.25), gap (0.18), music ("bed"), sources (2+ real scientific sources like NASA, NIH, Nature, Smithsonian), lines (6-8 short punchy lines).
-- Target 45-58 words TOTAL (~17-21 seconds, NEVER exceed 22s!) so viewers watch 100% and loop!
-- HOOK & PERSONAL TEST RULE: EVERY topic must pass the "Happens to YOU right now" test — relatable everyday human-body/food/physics paradoxes anyone can feel or test immediately ("5-second rule", "why fingers wrinkle", "can you tickle yourself?", "can fingers actually touch"). NEVER open with passive historical trivia ("Did ancient people believe...") or preschool phrasing!
+- Keys: title, yt_title (<= 55 chars, mobile-safe punchy curiosity hook with 1 emoji, ending with #Shorts), yt_description (2 crisp curiosity sentences + 1 short debate question to spark comments + sources + #Shorts #PopZapScience #ScienceFacts — NEVER use #KidsScience or "for kids"), yt_tags (5-7 focused tags without #, include PopZapScience and ScienceFacts, NO kids tags), voice (vary naturally across "am_michael", "am_puck", "af_heart", "af_bella", "bm_george"), speed (1.04), lead (0.06), outro (0.25), gap (0.2), music ("bed"), sources (2+ real scientific sources like NASA, NIH, Nature, Smithsonian), lines (6-8 short punchy lines).
+- Target 48-56 words TOTAL (~18-21 seconds, NEVER exceed 22s!) so viewers watch 100%+ and loop!
+- 3-BEAT RETENTION ARC (CRITICAL FOR WAVE-2 BREAKOUT):
+  1. HOOK (Line 0, 0-2s): Open with an instant physical challenge/dare anyone watching can try RIGHT NOW ("Try holding your nose...", "Fold paper seven times...", "Try this right now...") — NEVER open with passive trivia ("Did you know...", "Ancient people...")!
+  2. LATE-TWIST BUILDUP (Lines 1-4, 2-14s): Trap the viewer's intuition ("Most people guess YES...") and build visual proof BEFORE revealing the real twist — do NOT give away the full explanation before Line 5!
+  3. TWIST + DEBATE LOOP (Lines 5-6, 14-20s): Deliver the surprising scientific twist and end with a sharp incomplete/looping hook straight back into Line 0 — NEVER end with a goodbye, "follow", "subscribe", or channel name plug! In the final shot, show a binary comment-debate `K.factCard` (e.g. `K.factCard('DID IT WORK?', 'COMMENT YES / NO', 265, 0.95, '#1982C4')`) to spark comments!
 - Spell numbers out ("three", "seven"). Accurate science only.
 - Each line has "text" and "caps" (1-2 chunks separated by " | ", strictly 1-2 short uppercase words per chunk so captions stay huge and never clip, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
-- End the last line with a sharp twist or provocative question that naturally loops straight back into Line 1 — NEVER end with a goodbye, "follow", "subscribe", or channel name plug!
 
 RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — All-Ages Visual Science Style):
 - Must keep the EXACT imports:
@@ -188,16 +190,20 @@ def parse_response(raw: str) -> tuple[dict, str]:
     return json.loads(meta_txt), shots_js
 
 
-BANNED_OUTRO_TERMS = ("POPZAPSCIENCE", "STAY SAFE", "SUBSCRIBE", "FOLLOW FOR MORE")
+BANNED_OUTRO_TERMS = ("POPZAPSCIENCE", "STAY SAFE", "SUBSCRIBE", "FOLLOW FOR MORE", "DID YOU KNOW", "FUN FACT")
 
 
 def validate_shots_source(shots_js: str) -> list[str]:
-    """Catch static promo outro banners before running TTS and headless Chrome."""
+    """Catch static promo banners, filler labels, and hidden Frame-1 hook cards before TTS/Chrome."""
+    issues: list[str] = []
     upper = shots_js.upper()
     hits = [term for term in BANNED_OUTRO_TERMS if term in upper]
     if hits:
-        return [f"Remove promo/outro text ({', '.join(hits)}) from shots.js and end cleanly on a visual loop."]
-    return []
+        issues.append(f"Remove promo/filler text ({', '.join(hits)}) from shots.js and use specific challenge hooks.")
+    s01_m = re.search(r"id:\s*['\"]S01['\"].*?(?=id:\s*['\"]S02['\"]|return\s*\{)", shots_js, re.DOTALL)
+    if s01_m and re.search(r"factCard\([^\n;]*seg\(\s*lt\s*,\s*0", s01_m.group(0)):
+        issues.append("S01 must show K.factCard at full scale at lt=0 (never scale from 0 via seg(lt, 0, ...)).")
+    return issues
 
 
 def validate_timing_quality(proj_dir: Path, check_stdout: str) -> list[str]:

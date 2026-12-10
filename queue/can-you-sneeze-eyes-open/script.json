@@ -1,0 +1,53 @@
+{
+  "title": "Can You Sneeze With Your Eyes Open?",
+  "yt_title": "Can You SNEEZE With Your Eyes Open? 😳 #Shorts",
+  "yt_description": "Try holding your eyelids open right before a sneeze—do your eyeballs actually pop out? Here is what your eye muscles and trigeminal nerve are really doing!\n\nHave you ever kept your eyes open during a sneeze? Comment YES or NO below!\n\nSources: Texas A&M Health; American Academy of Ophthalmology (AAO).\n#Shorts #PopZapScience #ScienceFacts",
+  "yt_tags": [
+    "PopZapScience",
+    "ScienceFacts",
+    "HumanBodyFacts",
+    "ScienceMyths",
+    "AnatomyFacts",
+    "Shorts"
+  ],
+  "voice": "am_puck",
+  "speed": 1.0,
+  "lead": 0.06,
+  "outro": 0.25,
+  "gap": 0.22,
+  "music": "bed",
+  "sources": [
+    "Texas A&M Health, 'Is It Possible to Sneeze With Your Eyes Open?' (ocular muscles keep eyes anchored; involuntary blink reflex protects from droplets)",
+    "American Academy of Ophthalmology (AAO), 'Can Your Eyes Pop Out If You Sneeze With Them Open?' (orbital anatomy prevents eyeballs from popping out)"
+  ],
+  "lines": [
+    {
+      "text": "Can you sneeze with your eyes open?",
+      "caps": "EYES *OPEN | WHEN YOU *SNEEZE?"
+    },
+    {
+      "text": "Three, two, one — do they pop?",
+      "caps": "3, 2, *1 | DO THEY *POP?"
+    },
+    {
+      "text": "Total myth! Eye muscles lock them safely inside.",
+      "caps": "TOTAL *MYTH! | LOCKED *INSIDE"
+    },
+    {
+      "text": "Instead, your brain triggers a fast protective blink.",
+      "caps": "BRAIN *TRIGGERS | PROTECTIVE *BLINK"
+    },
+    {
+      "text": "Why? A sneeze blasts germs at highway speed!",
+      "caps": "GERMS *BLAST | HIGHWAY *SPEED!"
+    },
+    {
+      "text": "A few rare people force their eyelids open,",
+      "caps": "RARE *PEOPLE | FORCE THEM *OPEN"
+    },
+    {
+      "text": "never popping — which brings back one question:",
+      "caps": "ONE *QUESTION | COMES *BACK:"
+    }
+  ]
+}

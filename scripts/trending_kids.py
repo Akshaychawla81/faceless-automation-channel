@@ -15,12 +15,12 @@ if str(ROOT) not in sys.path:
 
 from upload_to_youtube import get_authenticated_service
 QUERIES = [
-    "mind blowing science facts #shorts",
+    "try this body trick science #shorts",
+    "99% fail this human body test #shorts",
+    "can you actually do this body test #shorts",
     "human body weird facts #shorts",
     "science myth busted #shorts",
-    "what happens if science #shorts",
-    "weird physics explained #shorts",
-    "did you know human body #shorts",
+    "optical illusion brain trick #shorts",
 ]
 
 
@@ -68,7 +68,7 @@ def _search_query(youtube, query: str, days: int | None, max_results: int = 15) 
 def fetch_channel_winners(
     secrets_file: Path | None = None,
     token_file: Path | None = None,
-    max_winners: int = 3,
+    max_winners: int = 5,
 ) -> list[dict]:
     """Fetch PopZap Science's own top-viewed science Shorts so Gemini clones winning angles."""
     secrets_path = secrets_file or Path(os.environ.get("YT_CLIENT_SECRET_PATH") or (ROOT / "client_secret.json"))
