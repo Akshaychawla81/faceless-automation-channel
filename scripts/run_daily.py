@@ -23,7 +23,24 @@ def run(cmd: list[str], cwd: Path, env: dict | None = None):
     subprocess.run(cmd, cwd=str(cwd), env=env, check=True)
 
 
+def already_uploaded_today(today_ist: str) -> bool:
+    """Return True if a Short was already uploaded/logged for today_ist (YYYY-MM-DD)."""
+    if HISTORY_FILE.exists():
+        try:
+            hist = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+            if any((u.get("date_ist") or "").startswith(today_ist) for u in hist.get("uploads", [])):
+                return True
+        except Exception:
+            pass
+    return False
+
+
 def main():
+    today_ist = datetime.now(IST).strftime("%Y-%m-%d")
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and already_uploaded_today(today_ist):
+        print(f"Already uploaded/scheduled a Short for {today_ist}; skipping duplicate scheduled run.", flush=True)
+        return
+
     privacy = os.environ.get("YT_PRIVACY", "public").strip() or "public"
     category = os.environ.get("YT_CATEGORY", "27").strip() or "27"
     requested_topic = os.environ.get("SHORT_TOPIC", "").strip()
