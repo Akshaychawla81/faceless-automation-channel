@@ -22,7 +22,8 @@
     "paper-folding-moon",
     "humming-nose-mystery",
     "can-you-sneeze-eyes-open",
-    "ghost-arm-mystery"
+    "ghost-arm-mystery",
+    "finger-tendon-lock"
   ],
   "uploads": [
     {
@@ -131,6 +132,12 @@
       "date_ist": "2026-12-11 01:07:25 IST",
       "slug": "ghost-arm-mystery",
       "title": "Try the GHOST ARM Challenge! 👻 #Shorts",
+      "privacy": "public"
+    },
+    {
+      "date_ist": "2026-12-12 00:25:31 IST",
+      "slug": "finger-tendon-lock",
+      "title": "99% FAIL This Finger Test! 🖐️ #Shorts",
       "privacy": "public"
     }
   ]
