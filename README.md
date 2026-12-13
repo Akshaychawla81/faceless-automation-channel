@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 19
-- **Total Runs Logged:** 19
-- **Last Updated:** 2026-12-12 23:01:57 IST
+- **Total Uploaded:** 20
+- **Total Runs Logged:** 20
+- **Last Updated:** 2026-12-13 21:25:38 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-13 21:25:38 IST | You Can't Touch Toes To Wall! ⚡ #Shorts | scheduled:2026-12-13T16:30:00Z | uploaded | [Watch Short](https://youtube.com/shorts/jJy0mhdGrKE) |
 | 2026-12-12 00:25:31 IST | 99% FAIL This Finger Test! 🖐️ #Shorts | scheduled:2026-12-12T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/IbfhX4q1nnE) |
 | 2026-12-11 01:07:25 IST | Try the GHOST ARM Challenge! 👻 #Shorts | scheduled:2026-12-11T16:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/Yo4aN7TXdbQ) |
 | 2026-12-11 00:59:19 IST | Can You SNEEZE With Your Eyes Open? 😳 #Shorts | scheduled:2026-12-11T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/NSfoSufiwBU) |

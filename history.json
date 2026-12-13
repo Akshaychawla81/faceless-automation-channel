@@ -23,7 +23,8 @@
     "humming-nose-mystery",
     "can-you-sneeze-eyes-open",
     "ghost-arm-mystery",
-    "finger-tendon-lock"
+    "finger-tendon-lock",
+    "wall-gravity-glitch"
   ],
   "uploads": [
     {
@@ -138,6 +139,12 @@
       "date_ist": "2026-12-12 00:25:31 IST",
       "slug": "finger-tendon-lock",
       "title": "99% FAIL This Finger Test! 🖐️ #Shorts",
+      "privacy": "public"
+    },
+    {
+      "date_ist": "2026-12-13 21:25:38 IST",
+      "slug": "wall-gravity-glitch",
+      "title": "You Can't Touch Toes To Wall! ⚡ #Shorts",
       "privacy": "public"
     }
   ]
