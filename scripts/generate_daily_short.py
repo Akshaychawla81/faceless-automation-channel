@@ -27,6 +27,12 @@ DEFAULT_MODELS = [
     ).split(",")
     if m.strip()
 ]
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4.1")
+DEFAULT_OPENAI_MODELS = [
+    m.strip()
+    for m in os.environ.get("OPENAI_MODELS", "gpt-4.1,gpt-4o,gpt-4.1-mini,gpt-4o-mini").split(",")
+    if m.strip()
+]
 
 TRENDING_FORMATS = [
     "Instant Physical Self-Test Dare (e.g., 'Can you sneeze with eyes open?', 'Try spinning your foot and drawing 6!', 'Can you swallow twice without water?')",
@@ -61,6 +67,8 @@ def call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")
             last_err = f"{model} HTTP {e.code}: {body[:240]}"
+            if e.code == 429 and "insufficient_quota" in body:
+                raise RuntimeError(last_err) from e
             if e.code in (404, 429, 500, 502, 503, 504):
                 print(f"Model {model} unavailable ({e.code}), trying next...", flush=True)
                 time.sleep(2)
@@ -74,6 +82,104 @@ def call_gemini(prompt: str, api_key: str) -> tuple[str, str]:
     raise RuntimeError(f"All Gemini models failed. Last error: {last_err}")
 
 
+def call_openai(prompt: str, api_key: str) -> tuple[str, str]:
+    models = [OPENAI_MODEL] + [m for m in DEFAULT_OPENAI_MODELS if m != OPENAI_MODEL]
+    last_err = None
+    for model in models:
+        payload = {
+            "model": model,
+            "temperature": 0.85,
+            "max_tokens": 8192,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are an elite viral YouTube Shorts scriptwriter and HTML5 2D Canvas animator. "
+                        "Follow every JSON, timing, and JavaScript API rule literally."
+                    ),
+                },
+                {"role": "user", "content": prompt},
+            ],
+        }
+        req = urllib.request.Request(
+            "https://api.openai.com/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return model, data["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            last_err = f"{model} HTTP {e.code}: {body[:240]}"
+            if e.code == 429 and "insufficient_quota" in body:
+                raise RuntimeError(last_err) from e
+            if e.code in (404, 429, 500, 502, 503, 504):
+                print(f"OpenAI model {model} unavailable ({e.code}), trying next...", flush=True)
+                time.sleep(2)
+                continue
+            raise RuntimeError(last_err) from e
+        except (TimeoutError, urllib.error.URLError, OSError) as e:
+            last_err = f"{model} network/timeout error: {e}"
+            print(f"OpenAI model {model} timed out/errored ({e}), trying next...", flush=True)
+            time.sleep(2)
+            continue
+    raise RuntimeError(f"All OpenAI models failed. Last error: {last_err}")
+
+
+def pick_topic_and_hook(
+    past_topics: list[str],
+    trending_refs: list[dict],
+    channel_winners: list[dict] | None,
+    requested_topic: str,
+    gemini_key: str,
+) -> dict | None:
+    """Stage 1 (Gemini): Choose a fresh physical self-test topic, Frame-1 hook, and late-twist beat brief."""
+    trending_block = json.dumps(trending_refs[:5], indent=2) if trending_refs else json.dumps(TRENDING_FORMATS, indent=2)
+    winners_block = (
+        f"\nTOP-PERFORMING CHANNEL SHORTS (clone winning format, NEVER duplicate topic):\n{json.dumps(channel_winners, indent=2)}\n"
+        if channel_winners
+        else ""
+    )
+    topic_rule = (
+        f'Build the hook brief specifically around this requested topic: "{requested_topic}".'
+        if requested_topic
+        else "Pick ONE brand-new physical self-test, reflex glitch, or everyday body/physics paradox viewers can test RIGHT NOW while watching (never repeat already-used topics)."
+    )
+    prompt = f"""You are a YouTube Shorts viral strategist for PopZap Science (all-ages science, NOT preschool).
+{topic_rule}
+
+TRENDING REFERENCES:
+{trending_block}
+{winners_block}
+ALREADY-USED TOPICS (DO NOT REPEAT OR CLOSELY PARAPHRASE):
+{json.dumps(past_topics, indent=2)}
+
+Return ONLY valid JSON (no markdown commentary) with these exact keys:
+{{
+  "slug": "kebab-case-folder-name",
+  "topic": "Clear science topic name",
+  "hook_line": "Punchy <= 8-word spoken opening dare for Line 0",
+  "frame1_banner": "2-4 WORD UPPERCASE HOOK",
+  "frame1_visual": "Concrete oversized close-up or split-screen VS visual at t=0",
+  "prediction_trap": "What most viewers wrongly guess will happen",
+  "late_twist": "Surprising real scientific mechanism revealed only in the final 2 lines",
+  "debate_prompt": "Short binary question for final screen card (e.g. DID IT WORK? | COMMENT YES / NO)",
+  "inspired_by": "brief note of which trending reference or winner inspired this",
+  "summary": "1-sentence mind-blowing science takeaway"
+}}"""
+    used_model, raw = call_gemini(prompt, gemini_key)
+    txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.IGNORECASE)
+    brief = json.loads(txt)
+    print(f"Stage 1 topic & hook picked by {used_model}: {brief.get('topic')} ({brief.get('slug')})", flush=True)
+    return brief
+
+
 def slugify(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return s[:48] or "science-daily-short"
@@ -85,6 +191,7 @@ def build_prompt(
     channel_winners: list[dict] | None = None,
     requested_topic: str = "",
     error_feedback: str = "",
+    topic_brief: dict | None = None,
 ) -> str:
     ref_script = (TEMPLATE / "script.json").read_text(encoding="utf-8")
     ref_shots = (TEMPLATE / "src/shots.js").read_text(encoding="utf-8")
@@ -99,10 +206,19 @@ def build_prompt(
         if channel_winners
         else ""
     )
+    brief_block = (
+        f"\nSELECTED TOPIC & HOOK BRIEF (follow this exact topic, Frame-1 hook, and late twist):\n{json.dumps(topic_brief, indent=2)}\n"
+        if topic_brief
+        else ""
+    )
     topic_instruction = (
-        f"Use this exact science topic: {requested_topic}."
-        if requested_topic
-        else "Pick ONE high-retention Interactive 3-Second Science Quiz or 'Try This / Happens to YOU Right Now' everyday human-body/physics mystery inspired by the trending references and channel winners below (without copying any creator's title, script, or copyrighted characters). Open mid-action with a 1-second personal test/question + 3-2-1 countdown (`K.countdown`), reveal the jaw-dropping science proof, and close with a loop-friendly twist."
+        f"Use the selected topic & hook brief below (slug: {topic_brief.get('slug', '')}, topic: {topic_brief.get('topic', '')})."
+        if topic_brief
+        else (
+            f"Use this exact science topic: {requested_topic}."
+            if requested_topic
+            else "Pick ONE high-retention Interactive 3-Second Science Quiz or 'Try This / Happens to YOU Right Now' everyday human-body/physics mystery inspired by the trending references and channel winners below (without copying any creator's title, script, or copyrighted characters). Open mid-action with a 1-second personal test/question + 3-2-1 countdown (`K.countdown`), reveal the jaw-dropping science proof, and close with a loop-friendly twist."
+        )
     )
     fix_instruction = (
         f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug."
@@ -112,7 +228,7 @@ def build_prompt(
 
     return f"""You create super sharp, fast-paced, high-retention general-audience science YouTube Shorts for an all-ages science channel ("PopZapScience", teens & adults general audience, NOT a children's cartoon channel, 9:16 vertical, 17-21 seconds STRICT MAX).
 {topic_instruction}
-
+{brief_block}
 TRENDING ALL-AGES SCIENCE REFERENCES TODAY:
 {trending_block}
 {winners_block}
@@ -154,7 +270,7 @@ RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — All-Ages Vi
   - SCROLL-STOPPING FRAME-1 RULE (CRITICAL FOR >70% VIEWED RATE): Frame 1 (`lt = 0`) MUST already be at 100% visibility with an unmistakable visual challenge/shock AND readable hook banner at `t = 0.00` — NEVER scale `S01`'s `K.factCard` or main prop up from `0` during `0.0-0.3s` (use `sc = 0.95 + 0.05 * Math.sin(lt * 8)` instead of `seg(lt, 0, 0.3)`!), and avoid `K.kid(...)` or plain `K.room()` openings! Pick ONE of these high-CTR Frame-1 openings (keeping `cam: [540, 560]`, `zoom: 0.16` so `K.factCard(..., 265, ...)` never clips at the top):
     (A) OVERSIZED CLOSE-UP (> 460px wide hero object drawn large directly at `t = 0`, e.g. cookie hitting tile floor with germs, two glowing fingers millimeter-apart, ice on a tongue, pulsing heart/brain, or `K.man({{ x: 540, y: 1120, s: 1.5, xray: true, ... }})` + `K.shockLines(...)` + `K.factCard('TRY THIS NOW', '...', 265, 0.95, '#FF595E')`); OR
     (B) BOLD SPLIT-SCREEN `VS` CHALLENGE (contrasting left/right vertical panels comparing MYTH vs REALITY) + `K.factCard(...)` hook badge already visible at `lt = 0`.
-  - FAST CUT PACING: Use 7-9 shots total (matched to the 6-8 lines). NEVER hold any single shot longer than 3.0 seconds — split every explanation step into fresh visual angles or contrasting scenes (`K.xray(t)`, `K.insideStomach(t)`, `K.spaceScene(t)`, `K.oceanScene(t)`, `K.labScene(t)`, `K.room()`).
+  - FAST CUT PACING & VISUAL VARIETY: Use 7-9 shots total (matched to the 6-8 lines). NEVER hold any single shot longer than 3.0 seconds (keep S01 <= 2.4s!). NEVER repeat the same background scene on 3+ consecutive shots — alternate between custom high-contrast backdrops, `K.xray(t)`, `K.insideStomach(t)`, `K.labScene(t)`, split-screen `VS` panels, `K.spaceScene(t)`, `K.oceanScene(t)`, and `K.room()`. NEVER make an explanation shot out of floating text alone — every shot MUST show a chunky animated visual diagram (`>= 220px` wide) illustrating the mechanism!
   - ZERO OVERLAPPING UI CARDS: Call `K.factCard(...)` AT MOST ONCE per shot (y = 240). Never stack two `K.factCard`s in one shot or let text badges overlap `K.countdown(...)`.
   - CONTINUOUS MOTION & ZERO BLANK RECTANGLES: Make ALL foreground props BIG and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with constant animation (`cam` zoom, `K.man(...)` / `K.xray(t)`, orbiting/moving objects, `K.sparkles`) — NEVER draw a plain flat box/rectangle with text for several seconds, and NEVER apply negative `ctx.scale(-1, 1)` around labels/letters like `N`/`S`.
   - ZERO PROMO OUTRO CARDS: NEVER draw `POPZAPSCIENCE`, `STAY SAFE`, `SUBSCRIBE`, or `FOLLOW` banners/cards in any shot. The final shot must show the payoff demonstration looping back to Shot 1.
@@ -217,8 +333,11 @@ def validate_timing_quality(proj_dir: Path, check_stdout: str) -> list[str]:
 
     spans = re.findall(r"^S\d+\s+([0-9.]+)\s+→\s+([0-9.]+)", check_stdout, re.MULTILINE)
     if spans:
+        s01_dur = float(spans[0][1]) - float(spans[0][0])
+        if s01_dur > 2.8:
+            issues.append(f"S01 lasts {s01_dur:.2f}s (keep Frame-1 shot S01 <= 2.4s so pacing hooks fast).")
         max_shot = max(float(e) - float(s) for s, e in spans)
-        if max_shot > 4.0:
+        if max_shot > 3.3:
             issues.append(
                 f"Longest shot lasts {max_shot:.2f}s (keep every shot <= 3.0s; split long explanations into fresh cuts)."
             )
@@ -226,9 +345,10 @@ def validate_timing_quality(proj_dir: Path, check_stdout: str) -> list[str]:
 
 
 def generate_project(requested_topic: str = "") -> Path:
-    api_key = os.environ.get("GEMINI_API_KEY", "").lstrip("\ufeff").strip()
-    if not api_key:
-        raise SystemExit("GEMINI_API_KEY is not set.")
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").lstrip("\ufeff").strip()
+    openai_key = os.environ.get("OPENAI_API_KEY", "").lstrip("\ufeff").strip()
+    if not gemini_key and not openai_key:
+        raise SystemExit("Neither GEMINI_API_KEY nor OPENAI_API_KEY is set.")
 
     history = (
         json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
@@ -241,14 +361,29 @@ def generate_project(requested_topic: str = "") -> Path:
     if channel_winners:
         print(f"Channel winners loaded: {[w['title'] for w in channel_winners]}", flush=True)
 
+    topic_brief = None
+    if gemini_key:
+        try:
+            topic_brief = pick_topic_and_hook(past_topics, trending_refs, channel_winners, requested_topic, gemini_key)
+        except Exception as exc:
+            print(f"Stage 1 Gemini topic/hook picker failed ({exc}); Stage 2 will pick topic directly.", flush=True)
+
     error_feedback = ""
     for attempt in range(1, 4):
-        print(f"Generating kids-learning Short (attempt {attempt}/3)...", flush=True)
-        used_model, raw = call_gemini(
-            build_prompt(past_topics, trending_refs, channel_winners, requested_topic, error_feedback),
-            api_key,
-        )
-        print(f"Generated with model: {used_model}", flush=True)
+        print(f"Generating Short script & shots (attempt {attempt}/3)...", flush=True)
+        prompt = build_prompt(past_topics, trending_refs, channel_winners, requested_topic, error_feedback, topic_brief)
+        used_model = ""
+        raw = ""
+        if openai_key:
+            try:
+                used_model, raw = call_openai(prompt, openai_key)
+            except Exception as exc:
+                print(f"OpenAI Stage 2 failed ({exc}); falling back to Gemini...", flush=True)
+        if not raw:
+            if not gemini_key:
+                raise RuntimeError("OpenAI failed and GEMINI_API_KEY is not set for fallback.")
+            used_model, raw = call_gemini(prompt, gemini_key)
+        print(f"Generated script & shots with model: {used_model}", flush=True)
         try:
             payload, shots_js = parse_response(raw)
             script_json = payload["script_json"]

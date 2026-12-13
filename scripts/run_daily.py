@@ -4,6 +4,7 @@
 3. Updates history.json (and cleans up consumed queue/ items).
 """
 
+import csv
 import json
 import os
 import shutil
@@ -13,8 +14,14 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from upload_to_youtube import resolve_publish_at
+
 QUEUE_DIR = ROOT / "queue"
 HISTORY_FILE = ROOT / "history.json"
+UPLOAD_CSV = ROOT / "upload_history.csv"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -23,23 +30,37 @@ def run(cmd: list[str], cwd: Path, env: dict | None = None):
     subprocess.run(cmd, cwd=str(cwd), env=env, check=True)
 
 
-def already_uploaded_today(today_ist: str) -> bool:
-    """Return True if a Short was already uploaded/logged for today_ist (YYYY-MM-DD)."""
+def already_scheduled_for_run(publish_at_spec: str, today_ist: str) -> str | None:
+    """Return matching date label if a Short is already uploaded for the target publishAt date (or today_ist)."""
+    if publish_at_spec:
+        try:
+            target_date = resolve_publish_at(publish_at_spec)[:10]
+            if UPLOAD_CSV.exists():
+                with UPLOAD_CSV.open("r", encoding="utf-8", newline="") as f:
+                    for row in csv.DictReader(f):
+                        if row.get("status") == "uploaded" and (row.get("privacy") or "").startswith(f"scheduled:{target_date}"):
+                            return f"scheduled:{target_date}"
+            return None
+        except Exception:
+            pass
     if HISTORY_FILE.exists():
         try:
             hist = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
             if any((u.get("date_ist") or "").startswith(today_ist) for u in hist.get("uploads", [])):
-                return True
+                return today_ist
         except Exception:
             pass
-    return False
+    return None
 
 
 def main():
     today_ist = datetime.now(IST).strftime("%Y-%m-%d")
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and already_uploaded_today(today_ist):
-        print(f"Already uploaded/scheduled a Short for {today_ist}; skipping duplicate scheduled run.", flush=True)
-        return
+    publish_at_spec = os.environ.get("YT_PUBLISH_AT_UTC", "").strip()
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        dup = already_scheduled_for_run(publish_at_spec, today_ist)
+        if dup:
+            print(f"Already uploaded/scheduled a Short for {dup}; skipping duplicate scheduled run.", flush=True)
+            return
 
     privacy = os.environ.get("YT_PRIVACY", "public").strip() or "public"
     category = os.environ.get("YT_CATEGORY", "27").strip() or "27"
