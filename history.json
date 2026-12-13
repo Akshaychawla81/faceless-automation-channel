@@ -25,7 +25,9 @@
     "ghost-arm-mystery",
     "finger-tendon-lock",
     "wall-gravity-glitch",
-    "01-body-glitch-2-foot-six"
+    "01-body-glitch-2-foot-six",
+    "finger-test-upgraded",
+    "optical-illusion-color-hack"
   ],
   "uploads": [
     {
@@ -153,6 +155,18 @@
       "slug": "01-body-glitch-2-foot-six",
       "title": "Your Foot CAN'T Draw a 6! 🤯 #Shorts",
       "privacy": "public"
+    },
+    {
+      "date_ist": "2026-12-13 22:34:41 IST",
+      "slug": "finger-test-upgraded",
+      "title": "99% FAIL This Finger Test! 🤯 #Shorts",
+      "privacy": "scheduled:2026-12-15T13:00:00Z"
+    },
+    {
+      "date_ist": "2026-12-13 22:34:41 IST",
+      "slug": "optical-illusion-color-hack",
+      "title": "Stare At This Plus For 5 Seconds! 👀 #Shorts",
+      "privacy": "scheduled:2026-12-16T13:00:00Z"
     }
   ]
 }
