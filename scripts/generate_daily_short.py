@@ -185,7 +185,7 @@ def slugify(text: str) -> str:
     return s[:48] or "science-daily-short"
 
 
-def build_prompt(
+def build_script_prompt(
     past_topics: list[str],
     trending_refs: list[dict],
     channel_winners: list[dict] | None = None,
@@ -194,15 +194,9 @@ def build_prompt(
     topic_brief: dict | None = None,
 ) -> str:
     ref_script = (TEMPLATE / "script.json").read_text(encoding="utf-8")
-    ref_shots = (TEMPLATE / "src/shots.js").read_text(encoding="utf-8")
-
-    trending_block = (
-        json.dumps(trending_refs[:5], indent=2)
-        if trending_refs
-        else json.dumps(TRENDING_FORMATS, indent=2)
-    )
+    trending_block = json.dumps(trending_refs[:5], indent=2) if trending_refs else json.dumps(TRENDING_FORMATS, indent=2)
     winners_block = (
-        f"\nYOUR OWN TOP-PERFORMING CHANNEL SHORTS (use these as inspiration for fresh sequel/sister topics, NEVER duplicate):\n{json.dumps(channel_winners, indent=2)}\n"
+        f"\nYOUR OWN TOP-PERFORMING CHANNEL SHORTS (clone winning angle, NEVER duplicate):\n{json.dumps(channel_winners, indent=2)}\n"
         if channel_winners
         else ""
     )
@@ -217,49 +211,56 @@ def build_prompt(
         else (
             f"Use this exact science topic: {requested_topic}."
             if requested_topic
-            else "Pick ONE high-retention Interactive 3-Second Science Quiz or 'Try This / Happens to YOU Right Now' everyday human-body/physics mystery inspired by the trending references and channel winners below (without copying any creator's title, script, or copyrighted characters). Open mid-action with a 1-second personal test/question + 3-2-1 countdown (`K.countdown`), reveal the jaw-dropping science proof, and close with a loop-friendly twist."
+            else "Pick ONE high-retention physical self-test or everyday human-body/physics paradox."
         )
     )
-    fix_instruction = (
-        f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug."
-        if error_feedback
-        else ""
-    )
+    fix_instruction = f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug." if error_feedback else ""
 
-    return f"""You create super sharp, fast-paced, high-retention general-audience science YouTube Shorts for an all-ages science channel ("PopZapScience", teens & adults general audience, NOT a children's cartoon channel, 9:16 vertical, 17-21 seconds STRICT MAX).
+    return f"""You write ultra-sharp, viral general-audience science YouTube Shorts scripts for "PopZapScience" (17-21 seconds STRICT MAX).
 {topic_instruction}
 {brief_block}
-TRENDING ALL-AGES SCIENCE REFERENCES TODAY:
+TRENDING ALL-AGES SCIENCE REFERENCES:
 {trending_block}
 {winners_block}
 Already-used topics (DO NOT REPEAT):
 {json.dumps(past_topics, indent=2)}
 
-Return ONLY two delimited sections in this exact format (no extra commentary before or after):
-
-===META_JSON===
+Return ONLY valid JSON (no markdown fences, no commentary) in this exact shape:
 {{
   "slug": "kebab-case-folder-name",
   "inspired_by": "brief note of which trending topic/format inspired this",
   "summary": "1-sentence mind-blowing science takeaway",
   "script_json": {{ ... }}
 }}
-===SHOTS_JS===
-import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
-...
 
 RULES FOR script_json (TIGHT & HIGH-RETENTION, 17-21 SECONDS, ALL AGES):
 - Keys: title, yt_title (<= 55 chars, mobile-safe punchy curiosity hook with 1 emoji, ending with #Shorts), yt_description (2 crisp curiosity sentences + 1 short debate question to spark comments + sources + #Shorts #PopZapScience #ScienceFacts — NEVER use #KidsScience or "for kids"), yt_tags (5-7 focused tags without #, include PopZapScience and ScienceFacts, NO kids tags), voice (vary naturally across "am_michael", "am_puck", "af_heart", "af_bella", "bm_george"), speed (1.04), lead (0.06), outro (0.25), gap (0.2), music ("bed"), sources (2+ real scientific sources like NASA, NIH, Nature, Smithsonian), lines (6-8 short punchy lines).
 - Target 48-56 words TOTAL (~18-21 seconds, NEVER exceed 22s!) so viewers watch 100%+ and loop!
-- 3-BEAT RETENTION ARC (CRITICAL FOR WAVE-2 BREAKOUT):
-  1. HOOK (Line 0, 0-2s): Open with an instant physical challenge/dare anyone watching can try RIGHT NOW ("Try holding your nose...", "Fold paper seven times...", "Try this right now...") — NEVER open with passive trivia ("Did you know...", "Ancient people...")!
-  2. LATE-TWIST BUILDUP (Lines 1-4, 2-14s): Trap the viewer's intuition ("Most people guess YES...") and build visual proof BEFORE revealing the real twist — do NOT give away the full explanation before Line 5!
-  3. TWIST + DEBATE LOOP (Lines 5-6, 14-20s): Deliver the surprising scientific twist and end with a sharp incomplete/looping hook straight back into Line 0 — NEVER end with a goodbye, "follow", "subscribe", or channel name plug! In the final shot, show a binary comment-debate `K.factCard` (e.g. `K.factCard('DID IT WORK?', 'COMMENT YES / NO', 265, 0.95, '#1982C4')`) to spark comments!
+- 3-BEAT RETENTION ARC:
+  1. HOOK (Line 0, 0-2s): Open with an instant physical challenge/dare anyone watching can try RIGHT NOW — NEVER open with passive trivia ("Did you know...", "Ancient people...")!
+  2. LATE-TWIST BUILDUP (Lines 1-4, 2-14s): Trap the viewer's intuition and build suspense BEFORE revealing the twist — do NOT give away the full explanation before Line 5!
+  3. TWIST + LOOP (Lines 5-6, 14-20s): Deliver the surprising scientific twist and end with a sharp incomplete/looping hook straight back into Line 0 — NEVER end with a goodbye, "follow", "subscribe", or channel name plug!
 - Spell numbers out ("three", "seven"). Accurate science only.
-- Each line has "text" and "caps" (1-2 chunks separated by " | ", strictly 1-2 short uppercase words per chunk so captions stay huge and never clip, exactly ONE word per chunk prefixed with *).
+- Each line has "text" and "caps" (1-2 chunks separated by " | ", strictly 1-2 short uppercase words per chunk, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
+{fix_instruction}
 
-RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — All-Ages Visual Science Style):
+REFERENCE script.json:
+{ref_script}
+"""
+
+
+def build_shots_prompt(script_json: dict, topic_brief: dict | None = None, error_feedback: str = "") -> str:
+    ref_shots = (TEMPLATE / "src/shots.js").read_text(encoding="utf-8")
+    brief_block = f"\nVISUAL HOOK & DEBATE BRIEF:\n{json.dumps(topic_brief, indent=2)}\n" if topic_brief else ""
+    fix_instruction = f"\nPREVIOUS ATTEMPT FAILED WITH:\n{error_feedback}\nFix that exact bug." if error_feedback else ""
+
+    return f"""You animate a high-retention 1080x1920 HTML5 2D Canvas Short ("Inside Out" engine) for this EXACT locked script_json:
+{json.dumps(script_json, indent=2, ensure_ascii=False)}
+{brief_block}
+Return ONLY valid JavaScript for `src/shots.js` (no markdown fences, no commentary).
+
+RULES FOR src/shots.js:
 - Must keep the EXACT imports:
   import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText }} from './core/lib.js';
   import {{ L, Le, Wd, T }} from './core/timing.js';
@@ -267,43 +268,40 @@ RULES FOR shots_js (Inside Out 2D HTML5 Canvas engine, 1080x1920 — All-Ages Vi
 - Export `export function buildShots() {{ ... return {{ shots: S, cues: CUES }}; }}`.
 - Each shot object: `{{ id: 'S01', at: st, cam: [540, 960], zoom: 0.12, note: '...', draw(lt, d, t) {{ ... }} }}`.
 - VISUAL QUALITY & RETENTION RULES (ALL-AGES SCIENCE — ZERO DEAD FRAMES):
-  - SCROLL-STOPPING FRAME-1 RULE (CRITICAL FOR >70% VIEWED RATE): Frame 1 (`lt = 0`) MUST already be at 100% visibility with an unmistakable visual challenge/shock AND readable hook banner at `t = 0.00` — NEVER scale `S01`'s `K.factCard` or main prop up from `0` during `0.0-0.3s` (use `sc = 0.95 + 0.05 * Math.sin(lt * 8)` instead of `seg(lt, 0, 0.3)`!), and avoid `K.kid(...)` or plain `K.room()` openings! Pick ONE of these high-CTR Frame-1 openings (keeping `cam: [540, 560]`, `zoom: 0.16` so `K.factCard(..., 265, ...)` never clips at the top):
-    (A) OVERSIZED CLOSE-UP (> 460px wide hero object drawn large directly at `t = 0`, e.g. cookie hitting tile floor with germs, two glowing fingers millimeter-apart, ice on a tongue, pulsing heart/brain, or `K.man({{ x: 540, y: 1120, s: 1.5, xray: true, ... }})` + `K.shockLines(...)` + `K.factCard('TRY THIS NOW', '...', 265, 0.95, '#FF595E')`); OR
-    (B) BOLD SPLIT-SCREEN `VS` CHALLENGE (contrasting left/right vertical panels comparing MYTH vs REALITY) + `K.factCard(...)` hook badge already visible at `lt = 0`.
-  - FAST CUT PACING & VISUAL VARIETY: Use 7-9 shots total (matched to the 6-8 lines). NEVER hold any single shot longer than 3.0 seconds (keep S01 <= 2.4s!). NEVER repeat the same background scene on 3+ consecutive shots — alternate between custom high-contrast backdrops, `K.xray(t)`, `K.insideStomach(t)`, `K.labScene(t)`, split-screen `VS` panels, `K.spaceScene(t)`, `K.oceanScene(t)`, and `K.room()`. NEVER make an explanation shot out of floating text alone — every shot MUST show a chunky animated visual diagram (`>= 220px` wide) illustrating the mechanism!
-  - ZERO OVERLAPPING UI CARDS: Call `K.factCard(...)` AT MOST ONCE per shot (y = 240). Never stack two `K.factCard`s in one shot or let text badges overlap `K.countdown(...)`.
-  - CONTINUOUS MOTION & ZERO BLANK RECTANGLES: Make ALL foreground props BIG and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with constant animation (`cam` zoom, `K.man(...)` / `K.xray(t)`, orbiting/moving objects, `K.sparkles`) — NEVER draw a plain flat box/rectangle with text for several seconds, and NEVER apply negative `ctx.scale(-1, 1)` around labels/letters like `N`/`S`.
-  - ZERO PROMO OUTRO CARDS: NEVER draw `POPZAPSCIENCE`, `STAY SAFE`, `SUBSCRIBE`, or `FOLLOW` banners/cards in any shot. The final shot must show the payoff demonstration looping back to Shot 1.
-  - Use `K.man(...)`, `K.xray(t)`, `K.insideStomach(t)`, `K.heart`, `K.stomach`, `K.stopwatch`, and custom-drawn `ctx` scientific diagrams for an all-ages explainer look. Do NOT use child mascot `K.kid(...)`.
-  - EXACT SIGNATURES (do not guess extra `x` args!):
-    - `K.factCard(labelTxt, valueTxt, y = 240, sc = 1, col = '#FF595E')` — NO `x` argument! `valueTxt` MUST be a short readable string like `'NO BURPS!'` or `'300 BONES'`, NEVER a pixel number like `540`.
+  - SCROLL-STOPPING FRAME-1 RULE (CRITICAL FOR >70% VIEWED RATE): Frame 1 (`lt = 0`) MUST already be at 100% visibility with an unmistakable visual challenge/shock AND readable hook banner at `t = 0.00` — NEVER scale `S01`'s `K.factCard` or main prop up from `0` during `0.0-0.3s` (use `sc = 0.95 + 0.03 * Math.sin(lt * 8)` instead of `seg(lt, 0, 0.3)`!), and avoid `K.kid(...)` or plain `K.room()` openings! Keep `cam: [540, 560]`, `zoom: 0.16` on S01 so `K.factCard(..., 265, ...)` never clips at the top.
+  - FAST CUT PACING & VISUAL VARIETY: Use 7-9 shots total (matched to the {len(script_json.get('lines', []))} lines). NEVER hold any single shot longer than 3.0 seconds (keep S01 <= 2.4s!). NEVER repeat the same background scene on 3+ consecutive shots — alternate between custom high-contrast backdrops, `K.xray(t)`, `K.insideStomach(t)`, `K.labScene(t)`, split-screen `VS` panels, `K.spaceScene(t)`, `K.oceanScene(t)`, and `K.room()`. NEVER make an explanation shot out of floating text alone — every shot MUST show a chunky animated visual diagram (`>= 220px` wide) illustrating the mechanism!
+  - FINAL SHOT DEBATE CARD: In the final shot, show a binary comment-debate `K.factCard` (e.g. `K.factCard('DID IT WORK?', 'COMMENT YES / NO', 265, 0.95, '#1982C4')`) while demonstrating the loop payoff back to Shot 1.
+  - ZERO OVERLAPPING UI CARDS: Call `K.factCard(...)` AT MOST ONCE per shot (y = 240-275). Never stack two `K.factCard`s in one shot or let text badges overlap `K.countdown(...)`.
+  - CONTINUOUS MOTION & ZERO BLANK RECTANGLES: Make ALL foreground props BIG and CHUNKY (>= 200px wide, thick `#1A1A1E` outlines, vibrant colors) with constant animation — NEVER apply negative `ctx.scale(-1, 1)` around labels/letters like `N`/`S`.
+  - ZERO PROMO OUTRO CARDS: NEVER draw `POPZAPSCIENCE`, `STAY SAFE`, `SUBSCRIBE`, or `FOLLOW` banners/cards in any shot.
+  - Use `K.man(...)`, `K.xray(t)`, `K.insideStomach(t)`, `K.heart`, `K.stomach`, `K.stopwatch`, and custom-drawn `ctx` scientific diagrams. Do NOT use child mascot `K.kid(...)`.
+  - EXACT SIGNATURES:
+    - `K.factCard(labelTxt, valueTxt, y = 240, sc = 1, col = '#FF595E')` — NO `x` argument!
     - `K.countdown(n, x = 540, y = 320, sc = 1, col = '#FF595E')`
     - `K.redX(x = 540, y = 850, s = 1, a = 1)`
     - `K.sparkles(x, y, t, count = 8, col = '#FFD43B')`
-  - Keep `K.factCard` / `K.countdown` / labels at y 200-440 and foreground props/characters at y 650-1080 so NOTHING overlaps captions at y 1400. Never draw opaque rectangles over scenes.
-- STRICT API RULE — NEVER call undefined helpers or reference `script_json` inside `shots.js`! `C` ONLY has keys: `skin, pink, red, cyan, yellow, bg, pinkLight, pinkDark, skinShade, navy, xnavy, hair, hairHi, shirt, shirtShade, pants, pantsShade, ink, mouth, gum, gumEdge, white, stomachBg, stomachBgDark, stomachFold, floor, sky, leaf, pot, watch`. `K` ONLY has: `skyScene, spaceScene, oceanScene, labScene, sparkles, factCard, countdown, kid, room, xray, insideStomach, man, gum, stomach, heart, stopwatch, calendar, pill, tag, redX, arrow, warning, chomper, burst, speedLines, shockLines, gutTube, ARM, armPose, foodAt`. `K.ARM` ONLY has keys: `down, mouth, point, wave, hip`. For custom animals/rockets/objects, draw directly on `ctx` with explicit hex colors!
-- Every `Wd('word', lineIndex)` MUST match a literal word inside `script_json.lines[lineIndex].text` (or just use `cut(i) + offset` so it never fails!).
+  - Keep `K.factCard` / `K.countdown` / labels at y 200-440 and foreground props/characters at y 650-1080 so NOTHING overlaps captions at y 1400.
+- STRICT API RULE — NEVER call undefined helpers or reference `script_json` inside `shots.js`! `C` ONLY has keys: `skin, pink, red, cyan, yellow, bg, pinkLight, pinkDark, skinShade, navy, xnavy, hair, hairHi, shirt, shirtShade, pants, pantsShade, ink, mouth, gum, gumEdge, white, stomachBg, stomachBgDark, stomachFold, floor, sky, leaf, pot, watch`. `K` ONLY has: `skyScene, spaceScene, oceanScene, labScene, sparkles, factCard, countdown, kid, room, xray, insideStomach, man, gum, stomach, heart, stopwatch, calendar, pill, tag, redX, arrow, warning, chomper, burst, speedLines, shockLines, gutTube, ARM, armPose, foodAt`. `K.ARM` ONLY has keys: `down, mouth, point, wave, hip`.
+- Every `Wd('word', lineIndex)` MUST match a literal word inside `script_json.lines[lineIndex].text` (or just use `cut(i) + offset`).
 - Valid cue types for tools/mix.py: whoosh, slide, pop, plop, gulp, boing, bubbles, sizzle, sparkle, thud, slam, tock, zip, alarm.
 {fix_instruction}
-
-REFERENCE script.json:
-{ref_script}
 
 REFERENCE src/shots.js (first 60 lines pattern):
 {chr(10).join(ref_shots.splitlines()[:60])}
 """
 
 
-def parse_response(raw: str) -> tuple[dict, str]:
-    if "===META_JSON===" not in raw or "===SHOTS_JS===" not in raw:
-        raise ValueError("Response missing ===META_JSON=== / ===SHOTS_JS=== sections")
-    after_meta = raw.split("===META_JSON===", 1)[1]
-    meta_part, shots_part = after_meta.split("===SHOTS_JS===", 1)
-    # Remove any accidental trailing ===SECTION=== markers
-    shots_part = re.split(r"\n===[A-Z0-9_]+===", shots_part, maxsplit=1)[0]
-    meta_txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", meta_part.strip(), flags=re.IGNORECASE)
-    shots_js = re.sub(r"^```(?:js|javascript)?\s*|\s*```$", "", shots_part.strip(), flags=re.IGNORECASE)
-    return json.loads(meta_txt), shots_js
+def parse_json_payload(raw: str) -> dict:
+    txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.IGNORECASE)
+    return json.loads(txt)
+
+
+def parse_shots_code(raw: str) -> str:
+    txt = raw.strip()
+    if "===SHOTS_JS===" in txt:
+        txt = txt.split("===SHOTS_JS===", 1)[1]
+    txt = re.sub(r"^```(?:js|javascript)?\s*|\s*```$", "", txt.strip(), flags=re.IGNORECASE)
+    return txt
 
 
 BANNED_OUTRO_TERMS = ("POPZAPSCIENCE", "STAY SAFE", "SUBSCRIBE", "FOLLOW FOR MORE", "DID YOU KNOW", "FUN FACT")
@@ -368,30 +366,44 @@ def generate_project(requested_topic: str = "") -> Path:
         except Exception as exc:
             print(f"Stage 1 Gemini topic/hook picker failed ({exc}); Stage 2 will pick topic directly.", flush=True)
 
-    error_feedback = ""
+    script_payload = None
+    script_feedback = ""
+    shots_feedback = ""
     for attempt in range(1, 4):
-        print(f"Generating Short script & shots (attempt {attempt}/3)...", flush=True)
-        prompt = build_prompt(past_topics, trending_refs, channel_winners, requested_topic, error_feedback, topic_brief)
-        used_model = ""
-        raw = ""
-        if openai_key:
+        if script_payload is None:
+            print(f"Stage 2: Generating script_json (attempt {attempt}/3)...", flush=True)
+            s_prompt = build_script_prompt(
+                past_topics, trending_refs, channel_winners, requested_topic, script_feedback, topic_brief
+            )
+            s_model, s_raw = "", ""
+            if openai_key:
+                try:
+                    s_model, s_raw = call_openai(s_prompt, openai_key)
+                except Exception as exc:
+                    print(f"OpenAI script step unavailable ({exc}); falling back to Gemini...", flush=True)
+            if not s_raw:
+                if not gemini_key:
+                    raise RuntimeError("OpenAI failed and GEMINI_API_KEY is not set for fallback.")
+                s_model, s_raw = call_gemini(s_prompt, gemini_key)
+            print(f"Stage 2 script_json generated with: {s_model}", flush=True)
             try:
-                used_model, raw = call_openai(prompt, openai_key)
+                script_payload = parse_json_payload(s_raw)
+                script_json = script_payload["script_json"]
+                slug = slugify(script_payload.get("slug") or script_json["title"])
             except Exception as exc:
-                print(f"OpenAI Stage 2 failed ({exc}); falling back to Gemini...", flush=True)
-        if not raw:
-            if not gemini_key:
-                raise RuntimeError("OpenAI failed and GEMINI_API_KEY is not set for fallback.")
-            used_model, raw = call_gemini(prompt, gemini_key)
-        print(f"Generated script & shots with model: {used_model}", flush=True)
-        try:
-            payload, shots_js = parse_response(raw)
-            script_json = payload["script_json"]
-            slug = slugify(payload.get("slug") or script_json["title"])
-        except Exception as exc:
-            error_feedback = f"Output parsing failed: {exc}"
-            print(f"Attempt {attempt} parse error: {exc}", flush=True)
-            continue
+                script_payload = None
+                script_feedback = f"Script JSON parsing failed: {exc}"
+                print(f"Attempt {attempt} script parse error: {exc}", flush=True)
+                continue
+
+        script_json = script_payload["script_json"]
+        slug = slugify(script_payload.get("slug") or script_json["title"])
+        print(f"Stage 3: Generating src/shots.js with Gemini (attempt {attempt}/3)...", flush=True)
+        if not gemini_key:
+            raise RuntimeError("GEMINI_API_KEY is required for Stage 3 shots.js generation.")
+        sh_model, sh_raw = call_gemini(build_shots_prompt(script_json, topic_brief, shots_feedback), gemini_key)
+        print(f"Stage 3 shots.js generated with: {sh_model}", flush=True)
+        shots_js = parse_shots_code(sh_raw)
 
         proj_dir = ROOT / "work" / slug
         if proj_dir.exists():
@@ -417,14 +429,14 @@ def generate_project(requested_topic: str = "") -> Path:
             errors="replace",
         )
         if syn.returncode != 0:
-            error_feedback = f"node --check src/shots.js failed:\n{syn.stderr}"
-            print(f"Attempt {attempt} failed syntax check: {error_feedback}", flush=True)
+            shots_feedback = f"node --check src/shots.js failed:\n{syn.stderr}"
+            print(f"Attempt {attempt} failed syntax check: {shots_feedback}", flush=True)
             continue
 
         src_issues = validate_shots_source(shots_js)
         if src_issues and attempt < 3:
-            error_feedback = " ".join(src_issues)
-            print(f"Attempt {attempt} failed source quality gate: {error_feedback}", flush=True)
+            shots_feedback = " ".join(src_issues)
+            print(f"Attempt {attempt} failed source quality gate: {shots_feedback}", flush=True)
             continue
 
         py = sys.executable
@@ -447,8 +459,8 @@ def generate_project(requested_topic: str = "") -> Path:
                 errors="replace",
             )
             if res.returncode != 0:
-                error_feedback = f"Command {' '.join(cmd)} failed:\n{res.stdout}\n{res.stderr}"
-                print(f"Attempt {attempt} failed check: {error_feedback[:400]}", flush=True)
+                shots_feedback = f"Command {' '.join(cmd)} failed:\n{res.stdout}\n{res.stderr}"
+                print(f"Attempt {attempt} failed check: {shots_feedback[:400]}", flush=True)
                 failed_step = True
                 break
             if cmd[-1] == "check":
@@ -461,15 +473,19 @@ def generate_project(requested_topic: str = "") -> Path:
         if timing_issues:
             msg = " ".join(timing_issues)
             if attempt < 3:
-                error_feedback = msg
+                if "Total audio duration" in msg:
+                    script_payload = None
+                    script_feedback = msg
+                else:
+                    shots_feedback = msg
                 print(f"Attempt {attempt} failed retention gate: {msg}", flush=True)
                 continue
             print(f"Warning on final attempt: {msg}", flush=True)
 
-        print(f"Inspired by: {payload.get('inspired_by', 'trending kids formats')}")
+        print(f"Inspired by: {script_payload.get('inspired_by', 'trending body-test formats')}")
         return proj_dir
 
-    raise RuntimeError(f"Failed to generate a valid Short after 3 attempts. Last error:\n{error_feedback}")
+    raise RuntimeError(f"Failed to generate a valid Short after 3 attempts. Last error:\n{shots_feedback or script_feedback}")
 
 
 if __name__ == "__main__":
