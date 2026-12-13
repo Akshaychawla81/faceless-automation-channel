@@ -33,6 +33,15 @@ DEFAULT_OPENAI_MODELS = [
     for m in os.environ.get("OPENAI_MODELS", "gpt-4.1,gpt-4o,gpt-4.1-mini,gpt-4o-mini").split(",")
     if m.strip()
 ]
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free")
+DEFAULT_OPENROUTER_MODELS = [
+    m.strip()
+    for m in os.environ.get(
+        "OPENROUTER_MODELS",
+        "nvidia/nemotron-3.5-lightning:free,openrouter/free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free",
+    ).split(",")
+    if m.strip()
+]
 
 TRENDING_FORMATS = [
     "Instant Physical Self-Test Dare (e.g., 'Can you sneeze with eyes open?', 'Try spinning your foot and drawing 6!', 'Can you swallow twice without water?')",
@@ -130,6 +139,66 @@ def call_openai(prompt: str, api_key: str) -> tuple[str, str]:
             time.sleep(2)
             continue
     raise RuntimeError(f"All OpenAI models failed. Last error: {last_err}")
+
+
+def call_openrouter(prompt: str, api_key: str) -> tuple[str, str]:
+    models = [OPENROUTER_MODEL] + [m for m in DEFAULT_OPENROUTER_MODELS if m != OPENROUTER_MODEL]
+    last_err = None
+    for model in models:
+        use_no_reason = ("nemotron" in model or model == "openrouter/free")
+        for include_reasoning in ([True, False] if use_no_reason else [False]):
+            payload = {
+                "model": model,
+                "temperature": 0.85,
+                "max_tokens": 2500,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are an elite viral YouTube Shorts scriptwriter. "
+                            "Return ONLY valid JSON matching the exact requested keys and word limits."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+            }
+            if include_reasoning:
+                payload["reasoning"] = {"effort": "none"}
+            req = urllib.request.Request(
+                "https://openrouter.ai/api/v1/chat/completions",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {api_key}",
+                    "HTTP-Referer": "https://github.com/Akshaychawla81/faceless-automation-channel",
+                    "X-Title": "PopZap Science Shorts",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                content = (data.get("choices", [{}])[0].get("message", {}).get("content") or "").strip()
+                if not content:
+                    last_err = f"{model} returned empty content"
+                    break
+                return model, content
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", errors="replace")
+                last_err = f"{model} HTTP {e.code}: {body[:240]}"
+                if e.code == 400 and include_reasoning:
+                    continue
+                if e.code in (400, 404, 429, 500, 502, 503, 504):
+                    print(f"OpenRouter model {model} unavailable ({e.code}), trying next...", flush=True)
+                    time.sleep(1)
+                    break
+                raise RuntimeError(last_err) from e
+            except (TimeoutError, urllib.error.URLError, OSError) as e:
+                last_err = f"{model} network/timeout error: {e}"
+                print(f"OpenRouter model {model} timed out/errored ({e}), trying next...", flush=True)
+                time.sleep(1)
+                break
+    raise RuntimeError(f"All OpenRouter models failed. Last error: {last_err}")
 
 
 def pick_topic_and_hook(
@@ -241,6 +310,7 @@ RULES FOR script_json (TIGHT & HIGH-RETENTION, 17-21 SECONDS, ALL AGES):
   2. LATE-TWIST BUILDUP (Lines 1-4, 2-14s): Trap the viewer's intuition and build suspense BEFORE revealing the twist — do NOT give away the full explanation before Line 5!
   3. TWIST + LOOP (Lines 5-6, 14-20s): Deliver the surprising scientific twist and end with a sharp incomplete/looping hook straight back into Line 0 — NEVER end with a goodbye, "follow", "subscribe", or channel name plug!
 - Spell numbers out ("three", "seven"). Accurate science only.
+- Spoken `text` must read smoothly aloud with NO slash `/` or pipe `|` characters (write natural spoken questions like "Did you feel two noses?" in `text`; keep short `YES / NO` labels only in `caps` or `shots.js`).
 - Each line has "text" and "caps" (1-2 chunks separated by " | ", strictly 1-2 short uppercase words per chunk, exactly ONE word per chunk prefixed with *).
 - Every sentence ends with . ? or !; multi-line sentences split cleanly at commas/clauses.
 {fix_instruction}
@@ -293,7 +363,13 @@ REFERENCE src/shots.js (first 60 lines pattern):
 
 def parse_json_payload(raw: str) -> dict:
     txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.IGNORECASE)
-    return json.loads(txt)
+    try:
+        return json.loads(txt)
+    except json.JSONDecodeError:
+        m = re.search(r"\{[\s\S]*\}", txt)
+        if m:
+            return json.loads(m.group(0))
+        raise
 
 
 def parse_shots_code(raw: str) -> str:
@@ -344,9 +420,10 @@ def validate_timing_quality(proj_dir: Path, check_stdout: str) -> list[str]:
 
 def generate_project(requested_topic: str = "") -> Path:
     gemini_key = os.environ.get("GEMINI_API_KEY", "").lstrip("\ufeff").strip()
+    openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").lstrip("\ufeff").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").lstrip("\ufeff").strip()
-    if not gemini_key and not openai_key:
-        raise SystemExit("Neither GEMINI_API_KEY nor OPENAI_API_KEY is set.")
+    if not gemini_key and not openrouter_key and not openai_key:
+        raise SystemExit("No LLM API key is set (GEMINI_API_KEY / OPENROUTER_API_KEY / OPENAI_API_KEY).")
 
     history = (
         json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
@@ -376,14 +453,19 @@ def generate_project(requested_topic: str = "") -> Path:
                 past_topics, trending_refs, channel_winners, requested_topic, script_feedback, topic_brief
             )
             s_model, s_raw = "", ""
-            if openai_key:
+            if openrouter_key:
+                try:
+                    s_model, s_raw = call_openrouter(s_prompt, openrouter_key)
+                except Exception as exc:
+                    print(f"OpenRouter script step unavailable ({exc}); trying next provider...", flush=True)
+            if not s_raw and openai_key:
                 try:
                     s_model, s_raw = call_openai(s_prompt, openai_key)
                 except Exception as exc:
                     print(f"OpenAI script step unavailable ({exc}); falling back to Gemini...", flush=True)
             if not s_raw:
                 if not gemini_key:
-                    raise RuntimeError("OpenAI failed and GEMINI_API_KEY is not set for fallback.")
+                    raise RuntimeError("OpenRouter/OpenAI failed and GEMINI_API_KEY is not set for fallback.")
                 s_model, s_raw = call_gemini(s_prompt, gemini_key)
             print(f"Stage 2 script_json generated with: {s_model}", flush=True)
             try:
