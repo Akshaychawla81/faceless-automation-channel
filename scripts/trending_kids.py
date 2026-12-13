@@ -16,11 +16,11 @@ if str(ROOT) not in sys.path:
 from upload_to_youtube import get_authenticated_service
 QUERIES = [
     "try this body trick science #shorts",
-    "99% fail this human body test #shorts",
-    "can you actually do this body test #shorts",
-    "human body weird facts #shorts",
-    "science myth busted #shorts",
     "optical illusion brain trick #shorts",
+    "stare at this illusion science #shorts",
+    "science myth busted #shorts",
+    "what happens if human body #shorts",
+    "mind blowing scale facts #shorts",
 ]
 
 

@@ -45,9 +45,9 @@ DEFAULT_OPENROUTER_MODELS = [
 
 TRENDING_FORMATS = [
     "Instant Physical Self-Test Dare (e.g., 'Can you sneeze with eyes open?', 'Try spinning your foot and drawing 6!', 'Can you swallow twice without water?')",
-    "99%-Fail Everyday Physics Paradox (e.g., 'Why can't you snap inside a cup?', 'Try balancing a broom on one finger!', 'Why do fingers wrinkle ONLY when wet?')",
-    "Brain vs. Body Reflex Glitch (e.g., 'Try blinking one eye while tapping your nose!', 'Why does your leg jump when tapped?', 'Can you breathe and swallow together?')",
-    "Visual Illusion & Scale Shock (e.g., 'Stare at this dot for 5 seconds!', 'Why can't you smell yourself?', 'Can your fingers EVER actually touch?')",
+    "On-Screen Optical & Brain Illusion (e.g., 'Stare at this plus sign for 5 seconds!', 'Find your eye blind spot right now!', 'Why your brain sees fake colors on grey')",
+    "Everyday Food & Household Science Myth (e.g., 'Is the 5-second rule real?', 'Why doesn't glue stick inside the bottle?', 'Why do onions make you cry?')",
+    "What-If Body/Survival & Mind-Bending Scale Paradox (e.g., 'What happens if you stop blinking?', 'Can you fold paper 42 times to the moon?', 'How fast are you moving sitting still?')",
 ]
 
 
@@ -218,7 +218,13 @@ def pick_topic_and_hook(
     topic_rule = (
         f'Build the hook brief specifically around this requested topic: "{requested_topic}".'
         if requested_topic
-        else "Pick ONE brand-new physical self-test, reflex glitch, or everyday body/physics paradox viewers can test RIGHT NOW while watching (never repeat already-used topics)."
+        else (
+            "Pick ONE brand-new high-retention topic rotating across these 4 formats (never repeat already-used topics or use the exact same format 3 days in a row): "
+            "(1) Physical body self-test dare, "
+            "(2) On-screen optical/brain illusion viewers experience immediately, "
+            "(3) Everyday food/household science myth, or "
+            "(4) 'What happens if...' extreme body scenario / mind-bending scale paradox."
+        )
     )
     prompt = f"""You are a YouTube Shorts viral strategist for PopZap Science (all-ages science, NOT preschool).
 {topic_rule}
