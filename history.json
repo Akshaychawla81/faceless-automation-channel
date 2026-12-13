@@ -27,7 +27,8 @@
     "wall-gravity-glitch",
     "01-body-glitch-2-foot-six",
     "finger-test-upgraded",
-    "optical-illusion-vanishing-dots"
+    "optical-illusion-vanishing-dots",
+    "04-optical-illusion-vanishing-dots-25s"
   ],
   "uploads": [
     {
@@ -167,6 +168,12 @@
       "slug": "optical-illusion-vanishing-dots",
       "title": "Watch These Yellow Dots VANISH! 🤯 #Shorts",
       "privacy": "scheduled:2026-12-16T13:00:00Z"
+    },
+    {
+      "date_ist": "2026-12-13 22:58:53 IST",
+      "slug": "04-optical-illusion-vanishing-dots-25s",
+      "title": "Watch These Yellow Dots VANISH! 🤯 #Shorts",
+      "privacy": "public"
     }
   ]
 }

@@ -25,12 +25,12 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 - **Channel:** PopZap Science
 - **Total Uploaded:** 23
 - **Total Runs Logged:** 23
-- **Last Updated:** 2026-12-13 22:43:18 IST
+- **Last Updated:** 2026-12-13 22:58:53 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
-| 2026-12-13 22:43:18 IST | Watch These Yellow Dots VANISH! 🤯 #Shorts | scheduled:2026-12-16T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/Z0j_VQVHTOE) |
+| 2026-12-13 22:58:52 IST | Watch These Yellow Dots VANISH! 🤯 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/xa6Uv7HSx0Y) |
 | 2026-12-13 22:34:41 IST | 99% FAIL This Finger Test! 🤯 #Shorts | scheduled:2026-12-15T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/b3LtfKA1w5I) |
 | 2026-12-13 22:23:19 IST | Your Foot CAN'T Draw a 6! 🤯 #Shorts | scheduled:2026-12-14T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/3WBWwJfW7do) |
 | 2026-12-13 21:25:38 IST | You Can't Touch Toes To Wall! ⚡ #Shorts | scheduled:2026-12-13T16:30:00Z | uploaded | [Watch Short](https://youtube.com/shorts/jJy0mhdGrKE) |
