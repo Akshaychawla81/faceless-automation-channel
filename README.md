@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 24
-- **Total Runs Logged:** 24
-- **Last Updated:** 2026-12-16 03:56:50 IST
+- **Total Uploaded:** 25
+- **Total Runs Logged:** 25
+- **Last Updated:** 2026-12-16 19:23:57 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-16 19:23:57 IST | Your Head Is Older Than Your Feet! 🧠 #Shorts | scheduled:2026-12-17T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/rt7lGTOw9Z0) |
 | 2026-12-16 03:56:50 IST | This Teaspoon Weighs More Than a Mountain! 📮 #Shorts | scheduled:2026-12-16T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/TxE-mf0bUCY) |
 | 2026-12-13 22:58:52 IST | Watch These Yellow Dots VANISH! 🤯 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/xa6Uv7HSx0Y) |
 | 2026-12-13 22:34:41 IST | 99% FAIL This Finger Test! 🤯 #Shorts | scheduled:2026-12-15T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/b3LtfKA1w5I) |
