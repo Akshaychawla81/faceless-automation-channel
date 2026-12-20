@@ -10,6 +10,14 @@ on:
         description: Optional topic override (leave blank to auto-pick)
         required: false
         default: ''
+      engine:
+        description: Generation style (hyperframes or canvas)
+        required: false
+        default: 'hyperframes'
+        type: choice
+        options:
+          - hyperframes
+          - canvas
       privacy:
         description: YouTube visibility (when publish_at_utc is blank)
         required: false
@@ -46,33 +54,35 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Cache Kokoro & Whisper models
+      - name: Cache Kokoro, Whisper & Hyperframes
         uses: actions/cache@v4
         with:
           path: |
             ~/.faceless-shorts
             ~/.cache/huggingface
-          key: faceless-models-v1
+            ~/.npm
+          key: faceless-models-v2
 
       - name: Install system dependencies (ffmpeg & Chrome)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg wget gnupg ca-certificates libasound2t64 || sudo apt-get install -y -qq ffmpeg wget gnupg ca-certificates
+          sudo apt-get install -y -qq ffmpeg wget gnupg ca-certificates libasound2t64 fonts-dejavu-core || sudo apt-get install -y -qq ffmpeg wget gnupg ca-certificates
           if ! command -v google-chrome >/dev/null 2>&1; then
             wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
             sudo apt-get install -y -qq /tmp/chrome.deb || sudo apt-get -f install -y -qq
           fi
           google-chrome --version
 
-      - name: Install Python dependencies
+      - name: Install Python dependencies & Hyperframes CLI
         run: |
           python -m pip install --upgrade pip -q
           pip install -q -r requirements.txt
+          npx --yes hyperframes@0.10.57 --version
 
       - name: Pre-download voice & Whisper models (cached)
         run: |
           python scripts/voice.py --download
-          python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')"
+          python -c "from faster_whisper import WhisperModel; WhisperModel('base.en', device='cpu', compute_type='int8'); WhisperModel('small.en', device='cpu', compute_type='int8')"
 
       - name: Restore YouTube OAuth credentials
         env:
@@ -89,6 +99,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SHORT_ENGINE: ${{ inputs.engine || 'hyperframes' }}
           YT_PRIVACY: ${{ inputs.privacy || 'public' }}
           YT_PUBLISH_AT_UTC: ${{ github.event_name == 'schedule' && '13:00' || inputs.publish_at_utc || '' }}
           YT_CATEGORY: '27'
@@ -133,5 +144,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in history.json upload_history.csv README.md queue; do [ -e "$f" ] && git add "$f"; done
-          git diff --cached --quiet || git commit -m "chore: log daily YouTube upload [skip ci]"
-          git push
+          git diff --cached --quiet || (git commit -m "chore: log daily YouTube upload [skip ci]" && git pull --rebase origin main && git push)
