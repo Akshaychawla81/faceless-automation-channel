@@ -436,7 +436,9 @@ def generate_project(requested_topic: str = "") -> Path:
         if HISTORY_FILE.exists()
         else {"topics": [], "uploads": []}
     )
-    past_topics = history.get("topics", [])
+    past_topics = list(dict.fromkeys(
+        list(history.get("topics", [])) + [u.get("title", "") for u in history.get("uploads", []) if u.get("title")]
+    ))
     trending_refs = fetch_trending_kids_shorts()
     channel_winners = fetch_channel_winners()
     if channel_winners:

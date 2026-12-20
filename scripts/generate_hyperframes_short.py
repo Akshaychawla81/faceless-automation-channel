@@ -4,6 +4,7 @@ import base64
 import json
 import os
 import shutil
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -40,7 +41,6 @@ GEMINI_IMAGE_INTERACTIONS_MODELS = [
 
 GEMINI_IMAGE_GENERATE_MODELS = [
     "gemini-2.5-flash-image",
-    "gemini-2.0-flash-exp-image-generation",
 ]
 
 
@@ -139,8 +139,6 @@ def _generate_image_openai(prompt: str, api_key: str) -> bytes:
             "n": 1,
             "size": size,
         }
-        if model == "dall-e-3":
-            payload["response_format"] = "b64_json"
         req = urllib.request.Request(
             "https://api.openai.com/v1/images/generations",
             data=json.dumps(payload).encode("utf-8"),
@@ -167,29 +165,44 @@ def _generate_image_openai(prompt: str, api_key: str) -> bytes:
     raise RuntimeError(last_err or "OpenAI image gen failed")
 
 
-def generate_macro_image(prompt: str, out_path: Path, gemini_key: str, openai_key: str) -> None:
-    """Generate a vertical 9:16 3D macro image using Gemini or OpenAI fallback."""
-    errors = []
-    if gemini_key:
-        for fn in (_generate_image_gemini_interactions, _generate_image_gemini_content):
+def try_api_macro_images(prompts: dict, assets_dir: Path, gemini_key: str, openai_key: str) -> bool:
+    """Attempt Gemini/OpenAI 9:16 image generation; return True if all 3 succeed."""
+    generated: dict[str, bytes] = {}
+    for key_name in ("hook", "cutaway", "physics"):
+        raw = None
+        if gemini_key:
+            for fn in (_generate_image_gemini_interactions, _generate_image_gemini_content):
+                try:
+                    raw = fn(prompts[key_name], gemini_key)
+                    break
+                except Exception as exc:
+                    print(f"Image API ({fn.__name__}) unavailable for {key_name}: {str(exc)[:120]}", flush=True)
+        if raw is None and openai_key:
             try:
-                raw = fn(prompt, gemini_key)
-                out_path.parent.mkdir(parents=True, exist_ok=True)
-                out_path.write_bytes(raw)
-                print(f"Generated {out_path.name} ({len(raw) // 1024} KB) via {fn.__name__}", flush=True)
-                return
+                raw = _generate_image_openai(prompts[key_name], openai_key)
             except Exception as exc:
-                errors.append(str(exc))
-    if openai_key:
-        try:
-            raw = _generate_image_openai(prompt, openai_key)
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_bytes(raw)
-            print(f"Generated {out_path.name} ({len(raw) // 1024} KB) via OpenAI", flush=True)
-            return
-        except Exception as exc:
-            errors.append(str(exc))
-    raise ImageGenUnavailableError(" | ".join(errors) or "No image generation API succeeded")
+                print(f"OpenAI image API unavailable for {key_name}: {str(exc)[:120]}", flush=True)
+        if raw is None:
+            return False
+        generated[key_name] = raw
+
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    for key_name, data in generated.items():
+        (assets_dir / f"{key_name}.jpg").write_bytes(data)
+        print(f"Saved {key_name}.jpg ({len(data) // 1024} KB) via Image API", flush=True)
+    return True
+
+
+def render_threejs_macro_stills(scenes_3d: dict, proj_dir: Path) -> None:
+    """Render 3 bespoke 1080x1920 PBR Three.js 3D macro stills locally/in CI via headless Chrome."""
+    spec_path = proj_dir / "scenes_3d.json"
+    spec_path.write_text(json.dumps(scenes_3d, indent=2), encoding="utf-8")
+    assets_dir = proj_dir / "hf-project" / "assets"
+    subprocess.run(
+        ["node", str(ROOT / "scripts" / "render_3d_stills.mjs"), str(spec_path), str(assets_dir)],
+        cwd=str(ROOT),
+        check=True,
+    )
 
 
 def build_hf_plan_prompt(
@@ -206,13 +219,13 @@ def build_hf_plan_prompt(
             "Pick ONE fresh, surprising everyday-science, physics, biology, or hidden-design mystery "
             "(for example: why lightning zigzags, why metal feels freezing cold at room temperature, "
             "why onions make you cry, why ice floats on water, why soap destroys viruses, "
-            "why bruises turn green and yellow, or why blood looks blue under skin). "
-            "NEVER repeat or rehash any covered slug/topic below."
+            "why bruises turn green and yellow, why blood looks blue under skin, why mirrors flip left-right). "
+            "CRITICAL: NEVER repeat or rehash ANY topic, title, or concept in the ALREADY COVERED list below."
         )
     )
     trend_lines = "\n".join(
         f"- {r.get('title', '')} ({r.get('views', 0):,} views)" for r in trending_refs[:8]
-    ) or "- Why Everyday Engineering Tricks Work"
+    ) or "- Why Everyday Physics Tricks Work"
     win_lines = "\n".join(
         f"- {w.get('title', '')} ({w.get('views', 0):,} views)" for w in channel_winners[:5]
     ) or "- Watch These Yellow Dots VANISH! #Shorts"
@@ -221,10 +234,10 @@ def build_hf_plan_prompt(
     return f"""You are the lead showrunner for PopZap Science YouTube Shorts (Hyperframes + 3D Macro Documentary style).
 {topic_rule}
 {fb_block}
-ALREADY COVERED TOPICS (DO NOT REPEAT):
-{json.dumps(past_topics[-60:], indent=2)}
+ALREADY COVERED TOPICS & TITLES (STRICTLY DO NOT REPEAT OR VARIANT):
+{json.dumps(past_topics[-80:], indent=2)}
 
-CHANNEL TOP PERFORMERS (match this curiosity & hook energy):
+CHANNEL TOP PERFORMERS (match curiosity & retention style):
 {win_lines}
 
 TRENDING SCIENCE HOOKS:
@@ -234,33 +247,69 @@ OUTPUT STRICTLY ONE VALID JSON OBJECT WITH THESE EXACT KEYS:
 {{
   "slug": "short-kebab-case-slug",
   "yt_title": "Punchy Title Under 55 Chars! 🤯 #Shorts",
-  "yt_description": "2 engaging sentences summarizing the science twist + CTA question.\\n\\n#ScienceFacts #Physics #PopZapScience #Shorts",
+  "yt_description": "2 crisp sentences summarizing the science twist + comment question.\\n\\n#ScienceFacts #Physics #PopZapScience #Shorts",
   "yt_tags": ["PopZapScience", "ScienceFacts", "Physics", "Shorts"],
-  "script": "125 to 150 word tight documentary script (~43-48 seconds spoken). Start IMMEDIATELY on a visual object/phenomenon hook in sentence 1 (no greetings, no subscribe beg). Break a common myth in sentence 2-3, explain the real micro-scale physics/biology cutaway step by step, and finish on a sharp memorable payoff sentence.",
+  "script": "125 to 150 word tight documentary script (~43-48s spoken). Start IMMEDIATELY with a concrete physical hook in sentence 1 (no greetings, no subscribe beg). Bust a common myth in sentence 2-3, explain the micro-scale cutaway physics step by step, and finish on a sharp memorable payoff.",
   "image_prompts": {{
-    "hook": "Vertical 9:16 photorealistic dark-studio 3D macro close-up photograph of the subject on #070b14 slate-navy backdrop, dramatic rim lighting, razor-sharp detail near center/lower-center, clean dark empty top 25% and bottom 20% for text overlays. Strictly NO text, NO letters, NO numbers, NO watermarks.",
-    "cutaway": "Vertical 9:16 photorealistic 3D engineering/science cross-section macro cutaway render showing internal layers/mechanism on #070b14 dark slate-navy background, crisp studio rim lighting, dark empty top 25% and bottom 20%. Strictly NO text, NO arrows, NO numbers, NO labels.",
-    "physics": "Vertical 9:16 photorealistic 3D macro scientific visualization showing invisible forces/waves/molecules/temperature reacting inside or against the object on #070b14 dark slate-navy backdrop, luminous contrast, dark unobstructed top 25% and bottom 20%. Strictly NO text, NO numbers, NO labels."
+    "hook": "Vertical 9:16 photorealistic dark-studio 3D macro close-up photograph on #070b14 slate-navy backdrop, dramatic rim light, sharp central hero, dark clean top 25% and bottom 20%. Strictly NO text, numbers, or labels.",
+    "cutaway": "Vertical 9:16 photorealistic 3D cross-section macro cutaway render showing internal layers on #070b14 dark slate-navy backdrop, rim lighting, dark clean top 25% and bottom 20%. Strictly NO text, arrows, numbers, or labels.",
+    "physics": "Vertical 9:16 photorealistic 3D macro physics visualization showing luminous forces/waves/molecules/temperature in action on #070b14 backdrop, dark unobstructed top 25% and bottom 20%. Strictly NO text or labels."
+  }},
+  "scenes_3d": {{
+    "hook": {{
+      "bg": "#070b14",
+      "key_color": "#fff1d6",
+      "rim_color": "#38bdf8",
+      "glow_color": "#f59e0b",
+      "camera": {{"pos": [3.4, 1.8, 7.2], "target": [0, -0.1, 0], "fov": 36}},
+      "objects": [
+        {{"type": "sphere|cylinder|box|torus|cone|capsule|ring|perforated_plate|wave_ribbon|particles", "pos": [0,0,0], "rot": [0,0.4,0], "scale": [1,1,1], "color": "#cbd5e1", "metalness": 0.85, "roughness": 0.22, "glass": false, "emissive": "#000000"}}
+      ]
+    }},
+    "cutaway": {{
+      "bg": "#070b14",
+      "key_color": "#e0f2fe",
+      "rim_color": "#fbbf24",
+      "glow_color": "#38bdf8",
+      "camera": {{"pos": [4.0, 1.4, 7.0], "target": [0, -0.1, 0], "fov": 35}},
+      "objects": [
+        {{"type": "box", "pos": [-0.8,0,0], "rot": [0,0.2,0], "scale": [0.4,2.2,1.8], "color": "#38bdf8", "glass": true}},
+        {{"type": "perforated_plate", "pos": [0,0,0], "rot": [0,0.2,0], "scale": [1,1,1], "color": "#94a3b8", "metalness": 0.9, "roughness": 0.25}},
+        {{"type": "particles", "pos": [0.6,0,0], "count": 36, "spread": [2.2,2.4,1.2], "color": "#fde047", "emissive": "#facc15", "radius": 0.06}}
+      ]
+    }},
+    "physics": {{
+      "bg": "#070b14",
+      "key_color": "#fed7aa",
+      "rim_color": "#ef4444",
+      "glow_color": "#f97316",
+      "camera": {{"pos": [2.8, 1.2, 7.4], "target": [0, -0.1, 0], "fov": 36}},
+      "objects": [
+        {{"type": "wave_ribbon", "pos": [-1.2,0.7,0], "amp": 0.45, "freq": 3.5, "span": 3.6, "color": "#fb923c", "emissive": "#ea580c", "radius": 0.07}},
+        {{"type": "wave_ribbon", "pos": [-1.2,-0.5,0], "amp": 0.45, "freq": 3.5, "span": 3.6, "color": "#fb923c", "emissive": "#ea580c", "radius": 0.07}},
+        {{"type": "cylinder", "pos": [1.0,0,0], "rot": [0,0,0.2], "scale": [0.9,1.8,0.9], "color": "#64748b", "metalness": 0.88, "roughness": 0.2}}
+      ]
+    }}
   }},
   "scenes": [
     {{
       "asset": "hook.jpg",
       "template": "hook_ring",
       "start_word": "first word of script",
-      "cue_word": "specific noun in scene 1 where target ring pops",
+      "cue_word": "key noun in scene 1",
       "pill": "2-WORD PILL",
       "headline": "Short 4-5 Word Hook",
       "highlight": "2 Words",
       "accent_color": "#f5b71b",
       "callout": "2-4 WORD CALLOUT",
       "focus_x": 540,
-      "focus_y": 1060
+      "focus_y": 1020
     }},
     {{
       "asset": "hook.jpg",
       "template": "myth_split",
       "start_word": "exact word where myth twist starts",
-      "cue_word": "danger/shock word",
+      "cue_word": "shock/danger word",
       "pill": "MYTH BUSTED",
       "headline": "Short 4-Word Twist",
       "highlight": "2 Words",
@@ -268,7 +317,7 @@ OUTPUT STRICTLY ONE VALID JSON OBJECT WITH THESE EXACT KEYS:
       "callout": "SHORT SHOCK STAMP!",
       "left_label": "WRONG ASSUMPTION",
       "left_value": "SHORT FACT",
-      "right_label": "REAL DANGER",
+      "right_label": "REAL PHYSICS",
       "right_value": "SHORT FACT"
     }},
     {{
@@ -328,9 +377,9 @@ OUTPUT STRICTLY ONE VALID JSON OBJECT WITH THESE EXACT KEYS:
   ]
 }}
 RULES:
-- Output ONLY valid JSON. No markdown fences or commentary.
+- Output ONLY valid JSON. No markdown fences.
+- Make `scenes_3d` (4 to 8 sculpted primitives per scene!) represent the ACTUAL object and micro physics of your chosen topic accurately in 3D space (center objects near y = -0.3..0.4, z = -1..1 so top/bottom text areas stay clean!).
 - Every `start_word` and `cue_word` MUST appear verbatim in `script` in chronological order.
-- Keep `headline` <= 5 words, `pill` <= 3 words, `callout` <= 4 words so UI never wraps badly.
 """
 
 
@@ -346,7 +395,12 @@ def generate_project(requested_topic: str = "") -> Path:
         if HISTORY_FILE.exists()
         else {"topics": [], "uploads": []}
     )
-    past_topics = history.get("topics", [])
+    past_topics = list(
+        dict.fromkeys(
+            list(history.get("topics", []))
+            + [u.get("title", "") for u in history.get("uploads", []) if u.get("title")]
+        )
+    )
     trending_refs = fetch_trending_kids_shorts()
     channel_winners = fetch_channel_winners()
 
@@ -372,8 +426,10 @@ def generate_project(requested_topic: str = "") -> Path:
         print(f"Hyperframes plan generated with {model_used} (attempt {attempt})", flush=True)
         try:
             plan = parse_json_payload(raw)
-            if len(plan.get("scenes", [])) != 6 or not plan.get("script") or not plan.get("image_prompts"):
-                raise ValueError("Missing script, 3 image_prompts, or 6 scenes")
+            if len(plan.get("scenes", [])) != 6 or not plan.get("script"):
+                raise ValueError("Missing script or 6 scenes")
+            if not plan.get("image_prompts") and not plan.get("scenes_3d"):
+                raise ValueError("Missing image_prompts/scenes_3d")
             break
         except Exception as exc:
             feedback = str(exc)
@@ -388,10 +444,16 @@ def generate_project(requested_topic: str = "") -> Path:
     assets_dir = proj_dir / "hf-project" / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
 
-    # Generate the 3 bespoke 9:16 3D macro images BEFORE rendering
-    prompts = plan["image_prompts"]
-    for key_name, fname in (("hook", "hook.jpg"), ("cutaway", "cutaway.jpg"), ("physics", "physics.jpg")):
-        generate_macro_image(prompts[key_name], assets_dir / fname, gemini_key, openai_key)
+    used_api_images = False
+    if plan.get("image_prompts"):
+        used_api_images = try_api_macro_images(plan["image_prompts"], assets_dir, gemini_key, openai_key)
+
+    if not used_api_images:
+        scenes_3d = plan.get("scenes_3d")
+        if not scenes_3d:
+            raise ImageGenUnavailableError("Image APIs unavailable and no scenes_3d spec provided")
+        print("Using built-in Three.js WebGL PBR 3D macro renderer ($0/day)...", flush=True)
+        render_threejs_macro_stills(scenes_3d, proj_dir)
 
     voice = ROTATING_VOICES[len(past_topics) % len(ROTATING_VOICES)]
     words_payload = build_audio(proj_dir, plan["script"], voice=voice, rate="+7%", seed=19 + len(past_topics))
