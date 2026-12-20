@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 26
-- **Total Runs Logged:** 26
-- **Last Updated:** 2026-12-18 14:32:26 IST
+- **Total Uploaded:** 27
+- **Total Runs Logged:** 27
+- **Last Updated:** 2026-12-20 20:58:20 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-20 20:57:49 IST | Why Microwave Doors Have Tiny Holes! 🤯 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/tpPUoIzPGnY) |
 | 2026-12-18 14:32:26 IST | I Can Put A Hole Through Your Hand! 🚀 #Shorts | scheduled:2026-12-18T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/KhIBTNX1HPk) |
 | 2026-12-16 19:23:57 IST | Your Head Is Older Than Your Feet! 🧠 #Shorts | scheduled:2026-12-17T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/rt7lGTOw9Z0) |
 | 2026-12-16 03:56:50 IST | This Teaspoon Weighs More Than a Mountain! 📮 #Shorts | scheduled:2026-12-16T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/TxE-mf0bUCY) |
