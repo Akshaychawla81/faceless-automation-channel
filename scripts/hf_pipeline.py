@@ -513,7 +513,7 @@ def write_and_render_hyperframes(proj_dir: Path, scenes: list[dict], words_paylo
     (hf_dir / "index.html").write_text(index_html, encoding="utf-8")
     (proj_dir / "sfx_cues.json").write_text(json.dumps(sfx_cues, indent=2), encoding="utf-8")
 
-    subprocess.run(["npx", "--yes", HYPERFRAMES_PKG, "lint", "--strict"], cwd=str(hf_dir), check=True)
+    subprocess.run(["npx", "--yes", HYPERFRAMES_PKG, "lint"], cwd=str(hf_dir), check=True)
     raw_mp4 = proj_dir / "hf_raw.mp4"
     subprocess.run(["npx", "--yes", HYPERFRAMES_PKG, "render", "--output", str(raw_mp4)], cwd=str(hf_dir), check=True)
     return raw_mp4

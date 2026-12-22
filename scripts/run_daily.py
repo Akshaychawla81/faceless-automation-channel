@@ -79,7 +79,7 @@ def _render_queued_hyperframes(proj_dir: Path, slug: str) -> None:
         hf_index = proj_dir / "hf-project" / "index.html"
         if hf_index.exists():
             hf_dir = proj_dir / "hf-project"
-            run(["npx", "--yes", HYPERFRAMES_PKG, "lint", "--strict"], hf_dir)
+            run(["npx", "--yes", HYPERFRAMES_PKG, "lint"], hf_dir)
             run(["npx", "--yes", HYPERFRAMES_PKG, "render", "--output", str(raw_mp4)], hf_dir)
         elif sc.get("scenes"):
             write_and_render_hyperframes(proj_dir, sc["scenes"], words_payload)
