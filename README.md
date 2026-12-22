@@ -25,7 +25,7 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 - **Channel:** PopZap Science
 - **Total Uploaded:** 30
 - **Total Runs Logged:** 30
-- **Last Updated:** 2026-12-22 14:08:09 IST
+- **Last Updated:** 2026-12-22 15:12:26 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
