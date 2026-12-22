@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 28
-- **Total Runs Logged:** 28
-- **Last Updated:** 2026-12-21 15:24:10 IST
+- **Total Uploaded:** 29
+- **Total Runs Logged:** 29
+- **Last Updated:** 2026-12-22 14:02:19 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-22 14:02:19 IST | What Happens If You NEVER Pull a Splinter? 🤯 #Shorts | scheduled:2026-12-22T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/Vq9cjuEjZj4) |
 | 2026-12-20 21:18:48 IST | This Is What Happens If You Swallow a Battery! 🚨 #Shorts | scheduled:2026-12-21T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/yBBOm1vVJIo) |
 | 2026-12-20 20:57:49 IST | Why Microwave Doors Have Tiny Holes! 🤯 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/tpPUoIzPGnY) |
 | 2026-12-18 14:32:26 IST | I Can Put A Hole Through Your Hand! 🚀 #Shorts | scheduled:2026-12-18T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/KhIBTNX1HPk) |
