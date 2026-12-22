@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 29
-- **Total Runs Logged:** 29
-- **Last Updated:** 2026-12-22 14:02:19 IST
+- **Total Uploaded:** 30
+- **Total Runs Logged:** 30
+- **Last Updated:** 2026-12-22 14:08:09 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-22 14:08:09 IST | Why Metal Feels COLDER Than Wood! ❄️ #Shorts | scheduled:2026-12-23T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/WhiwFpQoSIw) |
 | 2026-12-22 14:02:19 IST | What Happens If You NEVER Pull a Splinter? 🤯 #Shorts | scheduled:2026-12-22T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/Vq9cjuEjZj4) |
 | 2026-12-20 21:18:48 IST | This Is What Happens If You Swallow a Battery! 🚨 #Shorts | scheduled:2026-12-21T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/yBBOm1vVJIo) |
 | 2026-12-20 20:57:49 IST | Why Microwave Doors Have Tiny Holes! 🤯 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/tpPUoIzPGnY) |
