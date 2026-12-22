@@ -357,4 +357,8 @@ for (const [name, sceneCfg] of Object.entries(spec)) {
 ws.close();
 chrome.kill();
 server.close();
-fs.rmSync(prof, { recursive: true, force: true });
+await sleep(250);
+try {
+  fs.rmSync(prof, { recursive: true, force: true });
+} catch {}
+process.exit(0);
