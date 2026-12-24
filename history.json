@@ -35,7 +35,8 @@
     "05-hf-microwave-mesh",
     "button-battery-danger",
     "mummified-splinter-mystery",
-    "metal-cold-mystery"
+    "metal-cold-mystery",
+    "soap-kills-virus-secret"
   ],
   "uploads": [
     {
@@ -223,6 +224,12 @@
       "slug": "metal-cold-mystery",
       "title": "Why Metal Feels COLDER Than Wood! ❄️ #Shorts",
       "privacy": "scheduled:2026-12-23T13:00:00Z"
+    },
+    {
+      "date_ist": "2026-12-24 15:12:19 IST",
+      "slug": "soap-kills-virus-secret",
+      "title": "Why Soap REALLY Destroys Viruses! 🧼 #Shorts",
+      "privacy": "scheduled:2026-12-24T13:00:00Z"
     }
   ]
 }
