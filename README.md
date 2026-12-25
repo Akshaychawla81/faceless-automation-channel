@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 31
-- **Total Runs Logged:** 31
-- **Last Updated:** 2026-12-24 15:12:20 IST
+- **Total Uploaded:** 32
+- **Total Runs Logged:** 32
+- **Last Updated:** 2026-12-25 15:14:25 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-25 15:14:24 IST | Why Popcorn REALLY Explodes! 🍿 #Shorts | scheduled:2026-12-25T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/T6imWK4rLk0) |
 | 2026-12-24 15:12:19 IST | Why Soap REALLY Destroys Viruses! 🧼 #Shorts | scheduled:2026-12-24T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/_DyPGnvAv74) |
 | 2026-12-22 14:08:09 IST | Why Metal Feels COLDER Than Wood! ❄️ #Shorts | scheduled:2026-12-23T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/WhiwFpQoSIw) |
 | 2026-12-22 14:02:19 IST | What Happens If You NEVER Pull a Splinter? 🤯 #Shorts | scheduled:2026-12-22T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/Vq9cjuEjZj4) |
@@ -59,5 +60,4 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 | 2026-12-01 12:16:15 IST | The Science of Brain Freeze! 🍦🧊 #Shorts #TinyMindsTV | public | uploaded | [Watch Short](https://youtube.com/shorts/cTT2DdvVQng) |
 | 2026-11-30 19:43:02 IST | Does Sugar REALLY Make You Hyper? 🍭 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/i-SsEosojmY) |
 | 2026-11-29 17:53:35 IST | Can Carrots Give You Super Night Vision? 🥕 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/foGrrf1SAVo) |
-| 2026-11-29 00:01:59 IST | Why You SHOULD Play In The Dirt! 🌿 #Shorts #ScienceFacts | public | uploaded | [Watch Short](https://youtube.com/shorts/veA78_eGWSw) |
 <!-- DASHBOARD_END -->

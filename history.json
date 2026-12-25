@@ -36,7 +36,8 @@
     "button-battery-danger",
     "mummified-splinter-mystery",
     "metal-cold-mystery",
-    "soap-kills-virus-secret"
+    "soap-kills-virus-secret",
+    "why-popcorn-pops"
   ],
   "uploads": [
     {
@@ -230,6 +231,12 @@
       "slug": "soap-kills-virus-secret",
       "title": "Why Soap REALLY Destroys Viruses! 🧼 #Shorts",
       "privacy": "scheduled:2026-12-24T13:00:00Z"
+    },
+    {
+      "date_ist": "2026-12-25 15:14:24 IST",
+      "slug": "why-popcorn-pops",
+      "title": "Why Popcorn REALLY Explodes! 🍿 #Shorts",
+      "privacy": "scheduled:2026-12-25T13:00:00Z"
     }
   ]
 }
