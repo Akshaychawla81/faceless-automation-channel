@@ -37,7 +37,8 @@
     "mummified-splinter-mystery",
     "metal-cold-mystery",
     "soap-kills-virus-secret",
-    "why-popcorn-pops"
+    "why-popcorn-pops",
+    "why-bruises-turn-yellow"
   ],
   "uploads": [
     {
@@ -237,6 +238,12 @@
       "slug": "why-popcorn-pops",
       "title": "Why Popcorn REALLY Explodes! 🍿 #Shorts",
       "privacy": "scheduled:2026-12-25T13:00:00Z"
+    },
+    {
+      "date_ist": "2026-12-26 14:48:50 IST",
+      "slug": "why-bruises-turn-yellow",
+      "title": "Why Bruises Turn Yellow! 🫐 #Shorts",
+      "privacy": "scheduled:2026-12-26T13:00:00Z"
     }
   ]
 }
