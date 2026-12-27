@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 33
-- **Total Runs Logged:** 33
-- **Last Updated:** 2026-12-26 14:48:51 IST
+- **Total Uploaded:** 34
+- **Total Runs Logged:** 34
+- **Last Updated:** 2026-12-27 15:11:45 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-27 15:11:45 IST | Why Coffee Stains Have Dark Edges! ☕️ #Shorts | scheduled:2026-12-27T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/_8nMpzajPc8) |
 | 2026-12-26 14:48:50 IST | Why Bruises Turn Yellow! 🫐 #Shorts | scheduled:2026-12-26T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/OZSULKDQ3gA) |
 | 2026-12-25 15:14:24 IST | Why Popcorn REALLY Explodes! 🍿 #Shorts | scheduled:2026-12-25T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/T6imWK4rLk0) |
 | 2026-12-24 15:12:19 IST | Why Soap REALLY Destroys Viruses! 🧼 #Shorts | scheduled:2026-12-24T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/_DyPGnvAv74) |
@@ -59,5 +60,4 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 | 2026-12-01 13:50:04 IST | Is the 5-Second Rule REAL? 🍪 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/Bix2bxN541E) |
 | 2026-12-01 13:07:24 IST | The Secret Invisible Force of Magnets! 🧲 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/K2Ic1-UKu38) |
 | 2026-12-01 12:16:15 IST | The Science of Brain Freeze! 🍦🧊 #Shorts #TinyMindsTV | public | uploaded | [Watch Short](https://youtube.com/shorts/cTT2DdvVQng) |
-| 2026-11-30 19:43:02 IST | Does Sugar REALLY Make You Hyper? 🍭 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/i-SsEosojmY) |
 <!-- DASHBOARD_END -->
