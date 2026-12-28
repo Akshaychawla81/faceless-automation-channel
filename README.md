@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 34
-- **Total Runs Logged:** 34
-- **Last Updated:** 2026-12-27 15:11:45 IST
+- **Total Uploaded:** 35
+- **Total Runs Logged:** 35
+- **Last Updated:** 2026-12-28 16:10:51 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-28 16:10:50 IST | Why Onions REALLY Make You Cry! 🧅 #Shorts | scheduled:2026-12-28T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/mWq6k2KR9yE) |
 | 2026-12-27 15:11:45 IST | Why Coffee Stains Have Dark Edges! ☕️ #Shorts | scheduled:2026-12-27T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/_8nMpzajPc8) |
 | 2026-12-26 14:48:50 IST | Why Bruises Turn Yellow! 🫐 #Shorts | scheduled:2026-12-26T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/OZSULKDQ3gA) |
 | 2026-12-25 15:14:24 IST | Why Popcorn REALLY Explodes! 🍿 #Shorts | scheduled:2026-12-25T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/T6imWK4rLk0) |
@@ -59,5 +60,4 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 | 2026-12-01 14:08:11 IST | Do Camels REALLY Store Water In Their Humps? 🐪 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/TfLA8wUlGQ4) |
 | 2026-12-01 13:50:04 IST | Is the 5-Second Rule REAL? 🍪 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/Bix2bxN541E) |
 | 2026-12-01 13:07:24 IST | The Secret Invisible Force of Magnets! 🧲 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/K2Ic1-UKu38) |
-| 2026-12-01 12:16:15 IST | The Science of Brain Freeze! 🍦🧊 #Shorts #TinyMindsTV | public | uploaded | [Watch Short](https://youtube.com/shorts/cTT2DdvVQng) |
 <!-- DASHBOARD_END -->

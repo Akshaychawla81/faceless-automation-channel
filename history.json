@@ -39,7 +39,8 @@
     "soap-kills-virus-secret",
     "why-popcorn-pops",
     "why-bruises-turn-yellow",
-    "coffee-ring-mystery"
+    "coffee-ring-mystery",
+    "why-onions-make-you-cry-mystery"
   ],
   "uploads": [
     {
@@ -251,6 +252,12 @@
       "slug": "coffee-ring-mystery",
       "title": "Why Coffee Stains Have Dark Edges! ☕️ #Shorts",
       "privacy": "scheduled:2026-12-27T13:00:00Z"
+    },
+    {
+      "date_ist": "2026-12-28 16:10:50 IST",
+      "slug": "why-onions-make-you-cry-mystery",
+      "title": "Why Onions REALLY Make You Cry! 🧅 #Shorts",
+      "privacy": "scheduled:2026-12-28T13:00:00Z"
     }
   ]
 }
