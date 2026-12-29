@@ -40,7 +40,8 @@
     "why-popcorn-pops",
     "why-bruises-turn-yellow",
     "coffee-ring-mystery",
-    "why-onions-make-you-cry-mystery"
+    "why-onions-make-you-cry-mystery",
+    "golf-ball-dimple-mystery"
   ],
   "uploads": [
     {
@@ -258,6 +259,12 @@
       "slug": "why-onions-make-you-cry-mystery",
       "title": "Why Onions REALLY Make You Cry! 🧅 #Shorts",
       "privacy": "scheduled:2026-12-28T13:00:00Z"
+    },
+    {
+      "date_ist": "2026-12-29 15:48:34 IST",
+      "slug": "golf-ball-dimple-mystery",
+      "title": "Why Golf Balls Are BUMPY! ⛳ #Shorts",
+      "privacy": "scheduled:2026-12-29T13:00:00Z"
     }
   ]
 }
