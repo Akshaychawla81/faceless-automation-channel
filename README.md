@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 37
-- **Total Runs Logged:** 37
-- **Last Updated:** 2026-12-30 12:45:36 IST
+- **Total Uploaded:** 38
+- **Total Runs Logged:** 38
+- **Last Updated:** 2026-12-30 15:40:02 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2026-12-30 15:40:02 IST | You Can't Swallow 5 Times! ⚡ #Shorts | scheduled:2026-12-30T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/zgMJLfaJ8jo) |
 | 2026-12-30 11:16:43 IST | I Can Make You Feel Two Noses! 🚀 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/Z6Q1tteyw6Q) |
 | 2026-12-29 15:48:34 IST | Why Golf Balls Are BUMPY! ⛳ #Shorts | scheduled:2026-12-29T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/8di0OaJb6DQ) |
 | 2026-12-28 16:10:50 IST | Why Onions REALLY Make You Cry! 🧅 #Shorts | scheduled:2026-12-28T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/mWq6k2KR9yE) |
@@ -59,5 +60,4 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 | 2026-12-05 01:15:45 IST | Can Broken Bones Actually Get STRONGER? 🦴 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/g9I0Sr3m2XE) |
 | 2026-12-03 18:55:13 IST | Can Your Fingers EVER Actually Touch? 🤯 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/rLPsTPCgmyM) |
 | 2026-12-02 14:32:39 IST | Does the Color RED Make Bulls Angry? 🐂 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/b4PQMwapL9s) |
-| 2026-12-01 14:08:11 IST | Do Camels REALLY Store Water In Their Humps? 🐪 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/TfLA8wUlGQ4) |
 <!-- DASHBOARD_END -->

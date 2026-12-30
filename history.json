@@ -42,7 +42,8 @@
     "coffee-ring-mystery",
     "why-onions-make-you-cry-mystery",
     "golf-ball-dimple-mystery",
-    "aristotle-nose-touch-glitch"
+    "aristotle-nose-touch-glitch",
+    "kebab-case-folder-name"
   ],
   "uploads": [
     {
@@ -272,6 +273,12 @@
       "slug": "aristotle-nose-touch-glitch",
       "title": "I Can Make You Feel Two Noses! 🚀 #Shorts",
       "privacy": "public"
+    },
+    {
+      "date_ist": "2026-12-30 15:40:02 IST",
+      "slug": "kebab-case-folder-name",
+      "title": "You Can't Swallow 5 Times! ⚡ #Shorts",
+      "privacy": "scheduled:2026-12-30T13:00:00Z"
     }
   ]
 }
