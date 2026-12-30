@@ -25,12 +25,12 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 - **Channel:** PopZap Science
 - **Total Uploaded:** 37
 - **Total Runs Logged:** 37
-- **Last Updated:** 2026-12-30 11:16:43 IST
+- **Last Updated:** 2026-12-30 12:45:36 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
-| 2026-12-30 11:16:43 IST | I Can Make You Feel Two Noses! 🚀 #Shorts | scheduled:2026-12-30T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/Z6Q1tteyw6Q) |
+| 2026-12-30 11:16:43 IST | I Can Make You Feel Two Noses! 🚀 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/Z6Q1tteyw6Q) |
 | 2026-12-29 15:48:34 IST | Why Golf Balls Are BUMPY! ⛳ #Shorts | scheduled:2026-12-29T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/8di0OaJb6DQ) |
 | 2026-12-28 16:10:50 IST | Why Onions REALLY Make You Cry! 🧅 #Shorts | scheduled:2026-12-28T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/mWq6k2KR9yE) |
 | 2026-12-27 15:11:45 IST | Why Coffee Stains Have Dark Edges! ☕️ #Shorts | scheduled:2026-12-27T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/_8nMpzajPc8) |
