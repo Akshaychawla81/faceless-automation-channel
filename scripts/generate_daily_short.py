@@ -44,10 +44,10 @@ DEFAULT_OPENROUTER_MODELS = [
 ]
 
 TRENDING_FORMATS = [
-    "Instant Physical Self-Test Dare (e.g., 'Can you sneeze with eyes open?', 'Try spinning your foot and drawing 6!', 'Can you swallow twice without water?')",
-    "On-Screen Optical & Brain Illusion (e.g., 'Stare at this plus sign for 5 seconds!', 'Find your eye blind spot right now!', 'Why your brain sees fake colors on grey')",
-    "Everyday Food & Household Science Myth (e.g., 'Is the 5-second rule real?', 'Why doesn't glue stick inside the bottle?', 'Why do onions make you cry?')",
-    "What-If Body/Survival & Mind-Bending Scale Paradox (e.g., 'What happens if you stop blinking?', 'Can you fold paper 42 times to the moon?', 'How fast are you moving sitting still?')",
+    "Physical Body Self-Test Dare (e.g., 'Try crossing your fingers and touching your nose!', 'Can you lick your elbow?', 'Try lifting your ring finger while curling your middle finger!')",
+    "On-Screen Optical or Sensory Brain Glitch (e.g., 'Stare at this dot for 5 seconds!', 'Find your eye blind spot right now!', 'Pinocchio hand-illusion or stroop color lag!')",
+    "Reflex & Proprioception Body Trick (e.g., 'Press your arms against a doorway for 30 seconds!', 'Why you cannot jump while keeping heels against a wall!')",
+    "Auditory & Brain-Wiring Illusion (e.g., 'You cannot hum while holding your nose!', 'Why your brain hears two different words in the McGurk effect!')",
 ]
 
 
@@ -219,11 +219,9 @@ def pick_topic_and_hook(
         f'Build the hook brief specifically around this requested topic: "{requested_topic}".'
         if requested_topic
         else (
-            "Pick ONE brand-new high-retention interactive topic (strongly prioritize formats 1 and 2, mixing in 3/4 occasionally — never repeat already-used topics): "
-            "(1) Physical body self-test dare viewers try immediately (e.g., elbow lick, tongue-nose myth, thumb-in-palm flexibility, invisible weight illusion, balance test), "
-            "(2) On-screen optical or auditory brain illusion viewers experience in real time, "
-            "(3) Surprising 'What happens if...' body defense / shock scenario, or "
-            "(4) Quick household science test with instant yes/no prediction."
+            "Pick ONE brand-new high-retention interactive self-test or real-time brain/body glitch ONLY — strictly matching the exact style of 'I Can Make You Feel Two Noses!', '99% FAIL This Finger Test!', and 'You Can't Hum Holding Your Nose!' (never passive trivia, food/object facts, or history explainers; never repeat already-used topics): "
+            "(1) Physical body self-test dare viewers can try RIGHT NOW (finger locks, balance traps, flexibility limits, reflex/tendon glitches, swallowing/breathing limits), OR "
+            "(2) On-screen optical, sensory, or auditory brain illusion viewers experience instantly while watching (blind-spot vanish, color afterimage, motion-induced blindness, stroop/sound illusion)."
         )
     )
     prompt = f"""You are a YouTube Shorts viral strategist for PopZap Science (all-ages science, NOT preschool).
