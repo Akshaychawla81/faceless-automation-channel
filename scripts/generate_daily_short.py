@@ -219,11 +219,11 @@ def pick_topic_and_hook(
         f'Build the hook brief specifically around this requested topic: "{requested_topic}".'
         if requested_topic
         else (
-            "Pick ONE brand-new high-retention topic rotating across these 4 formats (never repeat already-used topics or use the exact same format 3 days in a row): "
-            "(1) Physical body self-test dare, "
-            "(2) On-screen optical/brain illusion viewers experience immediately, "
-            "(3) Everyday food/household science myth, or "
-            "(4) 'What happens if...' extreme body scenario / mind-bending scale paradox."
+            "Pick ONE brand-new high-retention interactive topic (strongly prioritize formats 1 and 2, mixing in 3/4 occasionally — never repeat already-used topics): "
+            "(1) Physical body self-test dare viewers try immediately (e.g., elbow lick, tongue-nose myth, thumb-in-palm flexibility, invisible weight illusion, balance test), "
+            "(2) On-screen optical or auditory brain illusion viewers experience in real time, "
+            "(3) Surprising 'What happens if...' body defense / shock scenario, or "
+            "(4) Quick household science test with instant yes/no prediction."
         )
     )
     prompt = f"""You are a YouTube Shorts viral strategist for PopZap Science (all-ages science, NOT preschool).

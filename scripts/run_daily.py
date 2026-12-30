@@ -117,7 +117,7 @@ def main():
     privacy = os.environ.get("YT_PRIVACY", "public").strip() or "public"
     category = os.environ.get("YT_CATEGORY", "27").strip() or "27"
     requested_topic = os.environ.get("SHORT_TOPIC", "").strip()
-    engine = os.environ.get("SHORT_ENGINE", "hyperframes").strip().lower()
+    engine = os.environ.get("SHORT_ENGINE", "canvas").strip().lower()
 
     queued = sorted([d for d in QUEUE_DIR.iterdir() if d.is_dir() and not d.name.startswith(".")]) if QUEUE_DIR.exists() else []
     from_queue = False

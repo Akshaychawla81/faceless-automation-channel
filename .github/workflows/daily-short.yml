@@ -11,13 +11,13 @@ on:
         required: false
         default: ''
       engine:
-        description: Generation style (hyperframes or canvas)
+        description: Generation style (canvas 16-20s challenges or hyperframes 3D macro)
         required: false
-        default: 'hyperframes'
+        default: 'canvas'
         type: choice
         options:
-          - hyperframes
           - canvas
+          - hyperframes
       privacy:
         description: YouTube visibility (when publish_at_utc is blank)
         required: false
@@ -99,7 +99,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          SHORT_ENGINE: ${{ inputs.engine || 'hyperframes' }}
+          SHORT_ENGINE: ${{ inputs.engine || 'canvas' }}
           YT_PRIVACY: ${{ inputs.privacy || 'public' }}
           YT_PUBLISH_AT_UTC: ${{ github.event_name == 'schedule' && '13:00' || inputs.publish_at_utc || '' }}
           YT_CATEGORY: '27'
