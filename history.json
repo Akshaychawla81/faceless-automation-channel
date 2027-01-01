@@ -44,7 +44,8 @@
     "golf-ball-dimple-mystery",
     "aristotle-nose-touch-glitch",
     "kebab-case-folder-name",
-    "impossible-chair-challenge"
+    "impossible-chair-challenge",
+    "silent-video-sound-glitch"
   ],
   "uploads": [
     {
@@ -286,6 +287,12 @@
       "slug": "impossible-chair-challenge",
       "title": "You Can't Stand Up From This Chair! 🤯 #Shorts",
       "privacy": "scheduled:2026-12-31T13:00:00Z"
+    },
+    {
+      "date_ist": "2027-01-01 16:02:55 IST",
+      "slug": "silent-video-sound-glitch",
+      "title": "I Can Make You HEAR This Silent Video! 😱 #Shorts",
+      "privacy": "scheduled:2027-01-01T13:00:00Z"
     }
   ]
 }
