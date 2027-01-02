@@ -45,7 +45,8 @@
     "aristotle-nose-touch-glitch",
     "kebab-case-folder-name",
     "impossible-chair-challenge",
-    "silent-video-sound-glitch"
+    "silent-video-sound-glitch",
+    "wrist-fist-strength-glitch"
   ],
   "uploads": [
     {
@@ -293,6 +294,12 @@
       "slug": "silent-video-sound-glitch",
       "title": "I Can Make You HEAR This Silent Video! 😱 #Shorts",
       "privacy": "scheduled:2027-01-01T13:00:00Z"
+    },
+    {
+      "date_ist": "2027-01-02 15:18:37 IST",
+      "slug": "wrist-fist-strength-glitch",
+      "title": "I Bet You Can't Make a Fist! 🤯 #Shorts",
+      "privacy": "scheduled:2027-01-02T13:00:00Z"
     }
   ]
 }

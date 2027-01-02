@@ -23,13 +23,14 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 ## Live Upload Report (Auto-Updated)
 
 - **Channel:** PopZap Science
-- **Total Uploaded:** 40
-- **Total Runs Logged:** 40
-- **Last Updated:** 2027-01-01 16:02:55 IST
+- **Total Uploaded:** 41
+- **Total Runs Logged:** 41
+- **Last Updated:** 2027-01-02 15:18:38 IST
 - **Live Web Dashboard:** https://akshaychawla81.github.io/tiny-minds-tv-dashboard/
 
 | Date (IST) | Title | Visibility | Status | Link |
 |---|---|---|---|---|
+| 2027-01-02 15:18:37 IST | I Bet You Can't Make a Fist! 🤯 #Shorts | scheduled:2027-01-02T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/x3f6O8TV43s) |
 | 2027-01-01 16:02:55 IST | I Can Make You HEAR This Silent Video! 😱 #Shorts | scheduled:2027-01-01T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/KivaLSGgQBI) |
 | 2026-12-31 15:30:26 IST | You Can't Stand Up From This Chair! 🤯 #Shorts | scheduled:2026-12-31T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/04OFXEQcYnY) |
 | 2026-12-30 15:40:02 IST | You Can't Swallow 5 Times! ⚡ #Shorts | scheduled:2026-12-30T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/zgMJLfaJ8jo) |
@@ -59,5 +60,4 @@ Runs every day at **4:45 PM IST (`11:15 UTC`)** on GitHub Actions (`$0` free tie
 | 2026-12-08 04:04:04 IST | Can You Tickle Yourself? 🫵 #Shorts | scheduled:2026-12-08T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/KiRr53u-dic) |
 | 2026-12-06 15:00:03 IST | Why Your Foot Falls Asleep! ⚡ #Shorts | scheduled:2026-12-06T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/cGrBnsQ6Io0) |
 | 2026-12-05 18:01:55 IST | Are WORMS Eating Your Teeth? 🐛 #Shorts | scheduled:2026-12-05T13:00:00Z | uploaded | [Watch Short](https://youtube.com/shorts/0gya3lsTPQ4) |
-| 2026-12-05 01:15:45 IST | Can Broken Bones Actually Get STRONGER? 🦴 #Shorts | public | uploaded | [Watch Short](https://youtube.com/shorts/g9I0Sr3m2XE) |
 <!-- DASHBOARD_END -->
